@@ -1,0 +1,1 @@
+Domain-Driven Design, o Diseño Guiado por el Dominio es un enfoque de desarrollo de software que prioriza modelar el sistema para que coincida exactamente con las reglas, procesos y el lenguaje del negocio.
