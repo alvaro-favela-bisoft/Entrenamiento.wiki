@@ -1,6 +1,6 @@
 son cinco reglas de oro del diseño y desarrollo de software orientado a objetos, ideadas para crear código más limpio, fácil de mantener y escalable con el objetivo de evitar el código espagueti y facilitar la colaboración en equipo.
 
-*S - Single Responsibility Principle (Principio de Responsabilidad Única)*
+#S - Single Responsibility Principle (Principio de Responsabilidad Única)
 Cada clase o módulo debe tener una única responsabilidad y, por tanto, una única razón para cambiar.
 
 #O - Open/Closed Principle (Principio de Abierto/Cerrado)
