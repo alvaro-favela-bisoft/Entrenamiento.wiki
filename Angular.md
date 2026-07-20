@@ -33,6 +33,113 @@ Las directivas son las clases que permite añadir un nuevo comportamiento a los 
 1. Directivas estructurales: Modifican la estructura del DOM añadiendo o eliminando elementos (ejemplos: `*ngIf`, `*ngFor`).
 1. Directivas de atributo: Modifican la apariencia o el comportamiento de un elemento existente sin cambiar su estructura(ejemplo: `[ngClass]`, `[ngStyle]`).
 
+## Directivas de atributos integradas
+
+Las directivas de atributos escuchan y modifican el comportamiento de otros elementos, atributos propiedades y componentes de HTML.
+
+Las directivas de atributos mas comunes son las siguientes:
+
+Directivas Comunes:
+
+* `NgClass`: Agrega y elimina un conjunto de clases CSS.
+* `NgStyle`: Agrega y elimina un conjuto de estilos HTML.
+* `NgModel`: Agrega enlace de datos bidireccionales a un elemento de formulario HTML.
+
+### NgClass
+
+Importar NgClass en el componente.
+
+Para usarlo `NgClass`, agreguelo a la `imports` lista de componente.
+
+```TypeScript
+import {NgClass} from '@angular/common';
+@Component({
+  /* ... */
+  imports: [NgClass],
+})
+export class AppComponent {}
+```
+
+## Usando `NgClass` con una expresion
+
+En el elemento que deseas estilizar, agrega `[ngClass]` y establecelo igual a una expresion. En este caso, `isSpecial` es un valor booleano establecido `[true]`, en `app.component.ts`. Como `isSpecial` es verdadero, `ngClass` aplica de `special`, al `<div>`.
+
+```TypeScript
+<!-- toggle the "special" class on/off with a property -->
+<div [ngClass]="isSpecial ? 'special' : ''">This div is special</div>
+```
+
+## Utilizando `NgClass` con un metodo.
+
+1. Para usarlo `NgClass` con un metodo, agreguelo a la clase del componente. En el siguiente ejemplo, `setCurrentClasses()` se establece la propiedad `currentClasses` con un objeto que agrega o elimina tres segun el `true` estado `flase` de otras tres propiedades del componente.
+
+Cafa clase del objeto es un nombre CSS. si una clave es `true`, `ngClass` agregra la clase. Si una clave es `false`, `ngClass` elimine, la clase.
+
+```TypeScript
+currentClasses: Record<string, boolean> = {};
+  /* . . . */
+  setCurrentClasses() {
+    // CSS classes: added/removed per current state of component properties
+    this.currentClasses = {
+      saveable: this.canSave,
+      modified: !this.isUnchanged,
+      special: this.isSpecial,
+    };
+  }
+```
+
+1. En la plantilla, agregue la `ngClass` Vinculacion de propiedades para `currentClasses` establecer las clases del elemento: 
+
+```TypeScript
+<div [ngClass]="currentClasses">This div is initially saveable, unchanged, and special.</div>
+```
+
+Para este caso de uso, Angular aplica las clases en la inicializacion y en caso de cambios causados por la reasignacion del currentClasses objeto. El ejemplo completo llama `setCurrentClasses()` inicialmente `ngOnInit()` cuando el usuario hace clic en el `Refresh` `currentClasses()` boton. Estos pasos no son necesarios para implementar `ngClasses`.
+
+## Establecer estilos en linea con `NgStyle`
+
+Importar `NgStyle` en el componente
+
+para usarlo `NgStyle`, agreguelo a la `imports` lista del componente
+
+```componente.ts
+import {NgStyle} from '@angular/common';
+@Component({
+  /* ... */
+  imports: [NgStyle],
+})
+export class AppComponent {}
+```
+
+Se utiliza `NgStyle` para establecer varios estilos en linea simultaneamente, en funcion del estado del componente. 
+
+1. Para usarlo `NgStyle` , agregue un metodo a la clase del componente. 
+
+En el siguiente ejemplo, `setCurrentStyle()`, se estable la propiedad `currentStyle` con objeto que define tres estilos, basados en el estado de otras tres propiedades del componente.
+
+```componente.ts
+currentStyles: Record<string, string> = {};
+  /* . . . */
+  setCurrentStyles() {
+    // CSS styles: set per current state of component properties
+    this.currentStyles = {
+      'font-style': this.canSave ? 'italic' : 'normal',
+      'font-weight': !this.isUnchanged ? 'bold' : 'normal',
+      'font-size': this.isSpecial ? '24px' : '12px',
+    };
+  }
+```
+
+1. Para establecer los estilos del elemento, agregue un `ngStyle` enlace de propiedad a  `currentStyle`. 
+
+```HTML
+<div [ngStyle]="currentStyles">
+  This div is initially italic, normal weight, and extra large (24px).
+</div>
+```
+
+Para este caso de uso, Angular aplica los estilos al inicializarse y en caso de cambios. Para ello, el ejemplo llama `setCurrentStyles()` inicialmente con `ngOnInit()` y cuando las propiedades dependientes cambian al hacer clic en un boton. Sin embargo, estos pasos no son necesarios para su implementacion `ngStyle` por si solos.
+
 # Pipes.
 
 Los pipes se utilizan en el HTML para transformar y dar formato a los datos antes de mostrarlo al usuario. Son reutilizados y no alteran el valor original de los datos en tu codigo, solo la forma en que se presentan. Ejemplo comunes incluyen transformar text a mayusculas `uppercase`, `date`, `currency`.
