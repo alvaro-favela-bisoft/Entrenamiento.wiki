@@ -142,4 +142,58 @@ Para este caso de uso, Angular aplica los estilos al inicializarse y en caso de 
 
 # Pipes.
 
+Son operadores especiales en las expresiones de plantilla de angular que permiten tranformar datos de forma declarativa en la plantilla. Las pipes permiten declarar una funcion de transformacion una sola vez y luego esa transformacion una sola vez y luega usar esa transformacion en varias plantillas. Las pipes de angular usan el caracter de barra vertical (`|`), inspirado en la Unix pipe.
+
 Los pipes se utilizan en el HTML para transformar y dar formato a los datos antes de mostrarlo al usuario. Son reutilizados y no alteran el valor original de los datos en tu codigo, solo la forma en que se presentan. Ejemplo comunes incluyen transformar text a mayusculas `uppercase`, `date`, `currency`.
+
+
+Ejemplo de que utiliza algunas de las funcioes integradas que propociona angular:
+
+```TypeScript
+import {Component} from '@angular/core';
+import {CurrencyPipe, DatePipe, TitleCasePipe} from '@angular/common';
+@Component({
+  selector: 'app-root',
+  imports: [CurrencyPipe, DatePipe, TitleCasePipe],
+  template: `
+    <main>
+      <!-- Transform the company name to title-case and
+       transform the purchasedOn date to a locale-formatted string -->
+      <h1>Purchases from {{ company | titlecase }} on {{ purchasedOn | date }}</h1>
+      <!-- Transform the amount to a currency-formatted string -->
+      <p>Total: {{ amount | currency }}</p>
+    </main>
+  `,
+})
+export class ShoppingCart {
+  amount = 123.45;
+  company = 'acme corporation';
+  purchasedOn = '2024-07-08';
+}
+```
+
+Cuando angular renderiza el componente, se asegura de que el formato de fecha y la moneda adecuados se basen en la configuracion regional del usuario. Si el usuario se encuentra en USA, se renderiza lo siguiente:
+
+```HTML
+<main>
+  <h1>Purchases from Acme Corporation on Jul 8, 2024</h1>
+  <p>Total: $123.45</p>
+</main>
+```
+## Built-in Pipes
+
+Angular incluye un conjunto de pipes integrados en el `@angular/common` paquete:
+
+* `AsyncPipe` = Lee el valor de un `Promise` o un RxJS `Observable`
+* `CurrencyPipe` = Transforma un numero en una cadena de texto que representa una moneda, formateada segun las reglas de la configuracion regional.
+* `DatePipe` = Formatea un `Date` valor segun lass reglas de configuracion regional.
+* `DacimalPipe` = Transforma un numero en una cadena de texto con un punto decimal, formateada segun las reglas de la configuracion regional.
+* `I18nPluralPipe` = Asigna un valora de una cadena que lo pluraliza segun las reglas de configuracion regional.
+* `I18nSelectPipe` = Asigna una clase a un selector personalizado que devuelve el valor deseado.
+* `JsonPipe` = Transforma un objeto en una representacion de cadena mediante `JSON.stringify`.
+* `KeyValuePipe` = Transforma un objeto o mapa en una matriz de pares clave-valor.
+* `LowerCasePipe` = Transforma el texto a minusculas.
+* `PercentPipe` = Transforma un numero en una cadena de porcentaje, formateada segun las reglas de la configuracion regional.
+* `SlicePipe` = Crea una nueva matriz o cadena que contiene un subconjunto (segmento) de los elementos.
+* `UpperCasePipe` = Transforma el texto a mayusculas. 
+
