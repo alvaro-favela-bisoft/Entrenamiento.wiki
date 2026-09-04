@@ -382,6 +382,10 @@ Ejemplo:
 public string Nombre { get; private set; }
 ```
 
+## Instancia
+
+Es objeto individual y concreto que se crea a partir de una clase.
+
 # .NET
 .NET es la plataforma utilizada para desarrollar aplicaciones con C#.
 
