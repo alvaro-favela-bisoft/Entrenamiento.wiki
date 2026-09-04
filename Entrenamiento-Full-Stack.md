@@ -405,3 +405,529 @@ Ejemplos:
 * .NET Standard
 
 Especificación que define APIs comunes que diferentes implementaciones de .NET pueden compartir.
+
+## .NET Standard
+
+Especificacion que define APIs comunes que diferentes implementaciones de .NET pueden compartir.
+
+# Programacion Asíncrona
+
+Permite realizar operaciones sin bloquear innecesariamente la ejecucion mientras se espera una tarea.
+
+## Métodos síncronos
+
+```csharp
+var usuario = await ObtenerUsuarioAsync();
+```
+
+Conceptos:
+
+* `async`
+* `await`
+* `Task`
+* `Tast<T>`
+
+Ejemplo:
+
+```csharp
+public async Task<Usuario?> ObtenerUsuario(Guid id)
+{
+  return await_context.Usuarios.FindAsync(id);
+}
+```
+
+# LINQ
+
+**Language Integrated Query** permite consultar colecciones y fuentes de datos utilizando C#.
+
+## Where
+```csharp
+usuarios.Where(x => x.Activo);
+```
+
+## FirstOrDefault
+
+```csharp
+usuarios.FirstOrDefault(x => x.Id == id);
+```
+
+## Any
+
+```csharp
+usuarios.Any(x => x.Email == email);
+```
+
+## Select 
+
+```csharp
+usuarios.Select(x => x.Nombre);
+```
+
+## OrderBy
+
+```csharpe
+usuarios.OrderBy(x => x.Nombre);
+```
+
+Otros métodos importantes:
+
+* `OrderByDescending`
+* `Count`
+* `Contains`
+* `Skip`
+* `Take`
+* `SingleOrDefault`
+* `ToList`
+* `ToListAsync`
+
+# IQueryable
+
+`IQueryable` permite contruir consultas que pueden ser traducidas
+por un proveedor como Entity Framework Core.
+
+```csharp
+IQueryable<Usuario> query = _context.Usuarios;
+
+query = query.Where(x => x.Activo);
+```
+
+La consulta puede seguir contruyendose antes de ejecutarse.
+
+# Entity Framework Core
+
+Entity Framework Core es un ORM para .NET.
+
+## ORM 
+
+**Object-Relational Mapper**
+
+Permite trabajar con bases de datos utilizando objetos de C#.
+
+C#
+
+Usuario
+Nombre
+Email
+
+↓ ORM ↓
+
+Database
+
+Usuarios
+Nombre
+Email
+
+## DbContext
+
+Representa la conexion y contexto de trabajo con la base de datos.
+
+```csharp
+public class AppDbContext : DbContext
+{
+}
+```
+
+## DbSet
+
+Representa una colección de entidades.
+
+```csharp
+public DbSet<Usuario> Usuarios{get;set;}
+```
+
+## Mapping
+
+Permite configurar cómo una entidad se almacena en la base de datos.
+
+```csharp
+builder
+    .Property(x => x.Nombre)
+    .HasMaxLength(100);
+```
+
+## Relaciones
+
+Conceptos estudiados/aplicados:
+
+* `Primary Key`
+* `Foreing Key`
+* `One-to-One`
+* `One-to-Many`
+* `Many-to-Many`
+
+## Loading de relaciones
+
+## Lazy Loading
+
+Carga informacion relacionada cuando se necesita.
+
+## Eager Loading
+
+Carga explícitamente las relaciones desde la consulta.
+
+```csharp
+_context.Usuarios.Include(x => x.Perfil);
+```
+
+## Explicit Loading
+
+Carga manualmente una relacion despues de obtener una entidad.
+
+## Base de Datos.
+
+Base de datos utilizadas:
+
+* `SQLite`
+* `PostgreSQL`
+* `SQL Server`
+
+## Conceptos
+
+* `Tabla`
+* `Registro`
+* `Columna`
+* `Primary Key`
+* `Foreing Key`
+* `Relaciones`
+* `Constraints`
+* `Consultas`
+* `CRUD`
+
+## SQL
+
+Operaciones principales:
+
+* `SELECT`
+* `INSERT`
+* `UPDATE`
+* `DELETE`
+
+# Mapeo de Objetos.
+
+El mapeo permite convertir objetos entre diferentes capas.
+
+Ejemplo:
+
+Entity 
+↓ 
+DTO 
+↓ 
+Response
+
+Herramientas:
+
+## AutoMapper
+
+Biblioteca para mapear automaticamente objetos.
+
+## Mapster
+
+Alternativa ligera para realizar mapeos.
+
+```csharp
+var response = usuario.Adapt<UsuarioResponse>();
+```
+
+## Mapperly
+
+Generador de codigo para realizar mapeos entre objetos.
+
+# Inyección de Dependencias
+
+La **Dependency Injection** permite proporcionar las dependencias que necesita una clase desde el exterior.
+
+```csharp
+public UsuarioService(IUsuarioRepository repository)
+{
+  _repository = repository;
+}
+```
+
+Registro:
+
+```csharp
+builder.Service.AddScoped<IUsuarioRepository, UsuarioRepository>();
+```
+
+## Service Lifetime
+
+Define cuanto timepo vive una instancias registrada en el contenedor de dependencias.
+
+## Singleton
+
+Una instancia durante toda la vida de la aplicación.
+
+````csharp
+AddSingleton<>();
+```
+
+## Scoped
+
+Una instancia por solicitud HTTP.
+
+```csharp
+AddScoped<>();
+```
+
+Muy utilizado para:
+
+* Service
+* Repositories
+* DbContext
+
+## Transient
+
+Crear una nueva instancia cada vez que se solicita.
+
+```csharp
+AddTransient<>();
+```
+
+## Logging
+
+Logging permite registrar información sobre lo que sucede dentro de una aplicación.
+
+Herramientas:
+
+* ILogger
+* Serilog
+* NLog
+
+## Niveles de Logging
+
+### Trace
+
+Informacion extremendamente detallada.
+
+### Debug
+
+Información utilizada durante desarrollo y depuración.
+
+### Information
+
+Eventos normales de la aplicación.
+
+### Warning
+
+Situaciones inesperadas que no necesariamente detienen el sistema.
+
+### Error
+
+Errores durante una operación.
+
+### Critical
+
+Errores graves que pueden comprometer la aplicación.
+
+Orden aproximado:
+
+Trace 
+↓ 
+Debug 
+↓ 
+Information 
+↓ 
+Warning 
+↓ 
+Error 
+↓ 
+Critical
+
+# Desarrollo de APIs
+
+**API**
+
+Una API permite que diferentes aplicaciones se comuniquen entre sí.
+
+Angular 
+↓ 
+HTTP 
+↓ 
+.NET API 
+↓ 
+Database
+
+## API REST
+
+Una API REST utiliza HTTP para trabajar con recursos.
+
+Ejemplos:
+
+`/api/users`
+`/api/users/{id}`
+`/api/challenges` 
+`/api/challenges/{id}`
+
+# Métodos HTTP
+
+## GET
+
+Consultar información.
+
+`GET  /api/users`
+
+## POST
+
+Crear información.
+
+`POST /api/users`
+
+## PUT
+
+Actualizar un recurso.
+
+`PUT /api/users/1`
+
+## PATCH
+
+Actualizar parcialmente un recurso.
+
+`PATCH /api/users/1`
+
+## DELETE
+
+Eliminar un recurso.
+
+`DELETE /api/users/1`
+
+# Códigos HTTP
+
+Códigos importantes utilizados en APIs:
+
+`200` ok
+`201` Created
+`204` No Content
+`400` Bad Request
+`401` Unauthorized
+`403` Forbidden
+`404` Not Found
+`409` Conflict
+
+`500` Internal Server Error
+
+# DTOs
+
+**Data Transfer Objects** permiten controlar la información que entra y sale de una API.
+
+Ejemplos:
+
+RegistrarusuarioRequest
+ActualizarUsuarioRequest
+ConsultarUsuarioResponse
+
+Ayudan a evitar exponer directamente las entidades del dominio.
+
+# Autenticacion y Seguridad
+
+## Authentication
+
+Determina:
+
+`¿Quien eres?`
+
+## Authorization
+
+Determina:
+
+`¿Qué tienes permitido hacer?`
+
+## JWT
+
+### JSON Web Token
+
+Permite autenticar usuarios mediante tokens.
+
+Flujo
+
+Usuario
+↓
+Login
+↓
+API
+↓
+Validate credenciales
+↓
+Genera JWT
+↓
+Frontend guarda token
+↓
+Token enviado en próximas peticiones
+
+## Access Token
+
+Token utilizado para acceder a recursos protegidos.
+
+Normalmente se envía mediante:
+
+Authorization: Berer TOKEN
+
+## API Key
+
+Clave utilizada para identificar o autorizar aplicaciones que consumen una API
+
+## Password Hashing
+
+Las contraseñas no deberían almacenar directamente.
+
+Password
+↓
+Hash
+↓
+Database
+
+# Swagger/ OpenAPI
+
+Swagger permite visualizar, documentar y probar los endpoints de una API.
+
+Permite probar operaciones como:
+
+`GET`
+`POST`
+`PUT`
+`DELETE`
+
+Tambien puede configurarse para trabajar con autenticacion JWT.
+
+# CORS
+
+## Cross-Origin Resource Sharing
+
+Controla qué aplicaciones pueden realizar solicitudes haci una API
+
+Es especialmente importante cuando tenemos:
+
+Angular
+↓
+.NET API
+
+ejecutandose desde diferentes direcciones o puertos.
+
+# Angular
+
+Angular es el framework frontend que utilizo para crear aplicaciones web.
+
+## Componentes
+
+Un componente normalmente está formado por:
+
+componente.ts
+componente.html
+componente.css
+
+## Clase TypeScript
+
+Contiene la lógica.
+
+```csharp
+export class UsuarioComponent{
+    nombre = "Usuario";
+}
+```
+
+## Plantilla HTML
+
+Representa la interfaz.
+
+```html
+<h1>{{ nombre }}</h1>
+```
