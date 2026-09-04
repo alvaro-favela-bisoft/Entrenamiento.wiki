@@ -906,6 +906,8 @@ ejecutandose desde diferentes direcciones o puertos.
 
 Angular es el framework frontend que utilizo para crear aplicaciones web.
 
+He trabajado con Angular para contruir interfaces, consumir APIs REST, manejar autenticación con JWT, controlar navegación mediante Guards, interceptar peticiones HTTP y manejar estado reactivo utilizando Signals.
+
 ## Componentes
 
 Un componente normalmente está formado por:
@@ -1038,6 +1040,156 @@ Ejemplo:
 * `gastos`
 * `/presupuestos`
 
+Configuración básica:
+
+```TS
+export const routes: Routes = [
+    {
+        path: 'login',
+        component: LoginComponent
+    },
+    {
+        path: 'usuarios',
+        component: UsuariosComponent
+    }
+];
+```
+
+# Guards
+
+Los **Guards** permiten controlar si un usuario puede acceder o no a una ruta.
+
+Son especialmente útiles para proteger páginas que requieren autenticación.
+
+Ejemplo:
+
+Usuario
+   ↓
+Intenta entrar a /presupuestos
+   ↓
+Auth Guard
+   ↓
+¿Tiene sesión?
+   ↓
+Sí → permite entrar
+No → envía al login
+
+Ejemplo:
+
+```TS
+export const authGuard: CanActivateFn = () => {
+
+    const authService = inject(AuthService);
+    const router = inject(Router);
+
+    if (authService.estaAutenticado()) {
+        return true;
+    }
+
+    return router.createUrlTree(['/login']);
+};
+```
+
+En las rutas:
+
+```TS
+{
+    path: 'presupuestos',
+    component: PresupuestosComponent,
+    canActivate: [authGuard]
+}
+```
+
+## Usos de Guards
+
+Los Guards pueden utilizarse para:
+
+* Proteger páginas privadas.
+* Verificar si el usuario inició sesión.
+* Verifica roles.
+* Evitar accesos no autorizados.
+* Redirigir al login.
+* Controlar navegación.
+
+Algunos tipos de Guards que existen en Angular:
+
+* CanActivate
+* CanActivateChild
+* CanDeactivate
+* CanMatch
+
+# Interceptors
+
+Los HTTP interceptors permiten interceptar las peticiones HTTP antes de enviarlas hacia la API.
+
+Son especiales útiles cuando se trabaja con autenticación mediante JWT.
+
+Flujo:
+
+Component
+   ↓
+Service
+   ↓
+HttpClient
+   ↓
+Interceptor
+   ↓
+Agrega JWT
+   ↓
+.NET API
+
+## Interceptor para JWT
+
+Ejemplo:
+
+```TS
+export const authInterceptor: HttpInterceptorFn =
+    (req, next) => {
+
+        const token = localStorage.getItem('token');
+
+        if (token) {
+
+            const request = req.clone({
+                setHeaders: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            return next(request);
+        }
+
+        return next(req);
+    };
+```
+
+De esta manera no es necesario agregar manualmente el token en cada petición.
+
+## Configuración del Interceptor
+
+Puede registrarse utilizando:
+
+```TS
+provideHttpClient(
+    withInterceptors([
+        authInterceptor
+    ])
+)
+```
+
+# Otros usos de Interceptors
+
+Tambien pueden utilizarse para:
+
+* Agregar JWT
+* Agregar headers
+* Registrar peticiones
+* Manejar errores HTTP
+* Detectar errores `401`
+* Mostrar indicadores de carga
+* Modificar requests
+* Modificar responses
+
 # Signals
 
 Los signals permiten manejar estado reactivo.
@@ -1098,6 +1250,67 @@ También es importante estudiar:
 * Interceptors
 * Manejo del token
 * Cerrar sesión
+
+# AuthService
+
+Un servicio de autenticación puede encargase de:
+
+* Login
+* Registro
+* Guardar token
+* Consultar token
+* Saber si existe una sesión
+* Cerrar sesión
+
+Ejemplo:
+
+```TS
+login(datos: LoginRequest) {
+
+    return this.http
+        .post<LoginResponse>('/api/login', datos);
+}
+```
+
+# Guard + Interceptor + AuthService
+
+Estas tres partes suelen trabajar juntas.
+
+                AuthService
+                    │
+          ┌─────────┴─────────┐
+          ↓                   ↓
+       Guard             Interceptor
+          ↓                   ↓
+Protege rutas          Agrega JWT
+          ↓                   ↓
+      Angular              API
+
+### AuthService
+
+Administra la autenticación.
+
+### Guard
+
+Decide si el usuario puede entrar a una página.
+
+### Interceptor
+
+Agrega automáticamente el JWT a las peticiones.
+
+# Cerrar Sesión
+
+Para cerrar una sesión normalmente se elimina el token.
+
+```TS
+logout() {
+    localStorage.removeItem('token');
+}
+
+Después se puede redirigir al usuario:
+
+this.router.navigate(['/login']);
+```
 
 # TypeScript
 
@@ -1201,3 +1414,120 @@ Contiene los cambios integrados para la siguiente versión.
 # Ramas de Soporte
 
 ## Feature
+
+Para nuevas funcionalidades.
+
+* `feature/login`
+* `feature/register-user`
+* `feature/challeges`
+
+## Relese
+
+Preparación de una versión.
+
+`release/1.0.0`
+
+## Hotfix
+
+Correcciones urgentes de producción.
+
+## Nomenclatura de ramas
+
+Ejemplos:
+
+* `feature/user-login`
+* `feature/create-challenge`
+* `fix/login-validation`
+* `hotfix/authentication-error`
+* `release/1.0.0`
+
+# Merge
+
+Permite integrar cambios de una rama en otra.
+
+`git merge feature/login`
+
+# Pull
+
+Obtiene e integra cambios del repositorio remoto.
+
+`git pull`
+
+# Push
+
+Envía commits al repositorio remoto.
+
+`git push`
+
+# Merge Conflicts
+
+Suceden cuando Git no puede determinar automáticamente qué cambios conservar.
+
+Es necesario:
+
+1. Revisar los archivos afectados.
+1. Elegir los cambios correctos.
+1. Guardar el archivo.
+1. Agregarlo nuevamente.
+1. Realizar el commit.
+
+# Testing
+
+Las pruebas permiten comprobar automáticamente que el código funciona correctamente.
+
+## Unit Testing
+
+Prueba pequeñas partes del sistema de forma aislada.
+
+`[Fact]`
+
+```csharp
+public void Suma_DosNumeros_RegresarResultadoCorrecto()
+{
+   var resultado = Sumar(2, 3);
+   Assert.Equal(5, resultado);
+}
+```
+
+# Buenas Prácticas
+
+* Fácil de leer
+* Fácil de mantener
+* Con nombres descriptivos
+* Con métodos pequeños
+* Sin código duplicado
+* Con responsabilidades claras
+
+## Validaciones
+
+Las reglas importantes deben validarse en el lugar adecuado.
+
+Ejemplo:
+
+```csharp
+if (fechaFin <= fechaInicio) 
+{ 
+    throw new ArgumentException( "La fecha final debe ser mayor a la fecha inicial" ); 
+}
+```
+
+## Separación de responsabilidades
+
+Evitar:
+
+Endpoint
+ ├── valida negocio
+ ├── consulta database
+ ├── transforma objetos
+ └── genera lógica
+
+Preferir:
+
+Endpoint
+   ↓
+Application Service
+   ↓
+Domain
+   ↓
+Repository
+
