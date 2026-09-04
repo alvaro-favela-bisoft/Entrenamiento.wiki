@@ -1070,8 +1070,134 @@ También existen conceptos como:
 # Autenticación Angular + JWT
 
 Login Angular
+
 ↓
+
 Post /login
+
 ↓
+
 .NET API
+
 ↓
+
+JWT
+
+↓
+
+Angular
+
+↓
+
+Peticiones autenticadas
+
+También es importante estudiar:
+
+* Auth Service
+* Guards
+* Interceptors
+* Manejo del token
+* Cerrar sesión
+
+# TypeScript
+
+TypeScript agrega tipado y otras caracteristicas sobre JavaScript.
+
+Conceptos estudiados:
+
+* Variables
+* Tipos
+* Arrays
+* Objetos
+* Interfaces
+* Clases
+* Funciones
+* Métodos
+* Parámetros
+* Tipos opcionales
+* Promises
+* Arrow Functions
+* Imports/Exports
+
+Ejemplo:
+
+```TS
+interface Usuario{
+    id: number;
+    nombre: string;
+}
+```
+
+# HTML y CSS
+
+## HTML
+
+Utilizado para definir la estructura de las aplicaciones web.
+
+Conceptos:
+
+* Etiquetas
+* Formularios
+* Inputs
+* Buttons
+* Div
+* Tables
+* Semantic HTML
+
+## CSS
+
+Utilizado para controlar la apariencia.
+
+Conceptos:
+
+* Selectores
+* Clases
+* IDs
+* Flexblox
+* Grid
+* Responsive Desing
+* Media Queries
+* Tailwind CSS
+* Angular Material
+
+# Git y GitHub
+
+Git es un sistema de control de versiones.
+
+GitHub permite almacenar y colaborar en repositorios Git.
+
+## Comandos fundamentales
+
+* git status
+* git add .
+* git commit -m "mensaje"
+* git push
+* git pull
+* git fetch
+* git merge
+* git checkout
+* git switch
+
+# Branches
+
+Las ramas permiten trabajar en funcionalidades de manera independiente.
+
+`git switch -c feature/login`
+
+# Git Flow
+
+Git Flow define una estrategia para organizar las ramas.
+
+## Ramas principales
+
+## main
+
+Contiene código estable o de producción.
+
+## develop
+
+Contiene los cambios integrados para la siguiente versión.
+
+# Ramas de Soporte
+
+## Feature
