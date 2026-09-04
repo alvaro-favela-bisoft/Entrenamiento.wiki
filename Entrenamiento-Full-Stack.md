@@ -657,7 +657,7 @@ Define cuanto timepo vive una instancias registrada en el contenedor de dependen
 
 Una instancia durante toda la vida de la aplicación.
 
-````csharp
+```csharp
 AddSingleton<>();
 ```
 
@@ -753,10 +753,10 @@ Una API REST utiliza HTTP para trabajar con recursos.
 
 Ejemplos:
 
-`/api/users`
-`/api/users/{id}`
-`/api/challenges` 
-`/api/challenges/{id}`
+* `/api/users`
+*`/api/users/{id}`
+* `/api/challenges` 
+* `/api/challenges/{id}`
 
 # Métodos HTTP
 
@@ -931,3 +931,147 @@ Representa la interfaz.
 ```html
 <h1>{{ nombre }}</h1>
 ```
+
+## Estilos CSS
+
+Controlan la presentación visual del componente.
+
+# Directivas
+
+Permiten modificar el comportamiento o apariencia del HTML.
+
+## ngClass
+
+Permite aplicar clases dinámincamente.
+
+```html
+<div [ngClass]="{activo: usuarioActivo}">
+```
+
+## ngStyle
+
+Permite modificar estilos dinámicamente.
+```html
+<div [ngStyle]="{'font-size': tamano + 'px'}">
+```
+
+## ngModel
+
+Permite enlazar un input con una propiedad.
+
+```html
+<input [(ngModel)]="nombre">
+```
+
+# Control Flow de Angular
+
+## @if
+
+```TS
+@if (usuarioActivo){
+    <p>Usuario activo</p>
+}
+```
+
+## @for
+
+```TS
+@for (usuario of usuario; track usuario.id){
+     <p>{{ usuario.nombre }}</p>
+}
+```
+
+# Service en Angular
+
+Los servicios permiten separar lógica reutilizable de los componentes.
+
+Ejemplo:
+
+Component
+↓
+Service
+↓
+API
+
+Son especialmente útiles para:
+
+* Consumir APIs
+* Autenticación
+* Compatir datos
+* Centralizar lógica
+
+# HttpClient
+
+Permite contecar Angular con una API.
+
+```TS
+this.http.get<Usuario[]>(url);
+```
+
+Operaciones comunes:
+
+* `http.get()`
+* `http.post()`
+* `http.put()`
+* `http.patch()`
+* `http.delete()`
+
+# Observables
+
+Angular utiliza Observables frecuentemente para manejar operaciones asíncronas.
+
+```TS
+this.usuarioService.obtenerUsuarios()
+    .subscribe(usuarios => {
+      this.usuarios = usuarios;
+})
+```
+
+# Routing
+
+Permite navegar entre diferentes páginas o componentes.
+
+Ejemplo:
+
+* `/login`
+* `/usuarios`
+* `gastos`
+* `/presupuestos`
+
+# Signals
+
+Los signals permiten manejar estado reactivo.
+
+```TS
+contador =  signal(0);
+```
+
+Leer:
+
+```TS
+this.contador.set(10);
+```
+
+También existen conceptos como:
+
+* `signal`
+* `computed`
+* `effect`
+
+# Formularios
+
+* Inputs
+* Validaciones
+* Template-driven Forms
+* Reactive Forms
+* FormControl
+* FormGroup
+
+# Autenticación Angular + JWT
+
+Login Angular
+↓
+Post /login
+↓
+.NET API
+↓
