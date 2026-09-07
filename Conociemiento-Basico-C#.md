@@ -106,3 +106,158 @@ class Program
     }
 }
 ```
+
+## Tipos de Operadores en C#
+
+Existen muchos operadores diferentes pero los operadores más utilizados son:
+
+* Aritmética: `+`, `-`, `*`, `/`, `%`
+* Relacional: `==`, `!=`, `<`, `<=`, `>`, `>=`
+* Lógico: `!`, `&&`, `||`
+* Incremento/Decremento: `++`, `--`
+
+## Operadores Aritméticos
+
+Los operadores aritméticos están definidos para todos los tipos de datos numericós e incluyen +, -, * y / para las operaciones aritméticas binarias básicas (suma, resta, multiplicación y división), y % para el resto de la división.
+
+El operador `+` tiene un comportamiento diferente para números y cadenas de texto. Cuando se usa con números, la expresión 5+5 da como resultado 10, pero cuando se usa con cadenas de texto, la expresión "5" + "5" da como resultado "55", que es una concatenación de cadenas, no una suma.
+
+## Operadores relacionales
+
+Todos los operadores relacionales devuelven un resultado verdadero o falso. Se utilizan para comparar expresiones o variables a ambos lados del operador. Estos operadores tienen menor prioridad que los aritméticos. En el ejemplo: `x*a-8*b > y+5*z;`, primero se realiza el cálculo del lado izquierdo del operador mayor que, seguido del cálculo del lado derecho, y luego se comparan.
+
+Para variables de **tipo valor** y cadenas de caracteres, el operador de igualdad `(==)` devuelve falso. Sin embargo, si las variables son de **tipo referencia**, el operador `==` devuelve verdadero solo si hacen referencia a la misma ubicación de memoria; de lo contrario, devuelve falso.
+
+Un ejemplo sería:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int a = 15;
+        int b = 15;
+        string s1 = "This is a string";
+        string s2 = "This is a string";
+        var student1 = new Student("John", 25);
+        var student2 = new Student("John", 25);
+        Console.WriteLine(a == b); // true
+        Console.WriteLine(s1 == s2); // true
+        Console.WriteLine(student1 == student2); // false
+    }
+}
+```
+
+Podemos ver que ambas variables `a` y `b` son iguales, al igual que  `s1` y `s2`.
+
+Sin embargo, `student1` y `student2` no son iguales ya que se refieren a diferentes ubicaciones de memoria. Si creamos otra variables del tipo Student y le asignamos el valor de `student1`, el `==` operador devolverá `true`:
+
+```csharp
+var student1 = new Student("John", 25);
+var student2 = new Student("John", 25);
+var student3 = student1;
+Console.WriteLine(student1 == student3); // true
+```
+
+## Operadores Lógicos
+
+Los operadores lógicos `&&`(y) y `||`(o)  sirven para conectar valores lógicos. Una expresión `<expression1>&&<expression2>` es verdadera solo si ambas expresiones son falsas; de lo contrario, es verdadera.
+
+El `!` operador de negación niega el valor lógico sobre el que se aplica. Tiene la máxima prioridad de toso los operadores mencionados. Por lo tanto, la expresión `!logicalValue` será falsa solo si el valor lógico es verdadero, y viceversa.
+
+Un ejemplo:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int a = 14;
+        int b = 30;
+        int c = 20;
+
+        if(a < b && a < c)
+        {
+            Console.WriteLine($"min number is {a}");
+        }
+
+        if(a < b || a < c)
+        {
+            Console.WriteLine("The a variable is smaller then b or c");
+        }
+
+        if(!(a > b))
+        {
+            Console.WriteLine("a is less than b");
+        }
+    }
+}
+```
+
+## Operadores de incremento y decremento
+
+Podemos usar operadores que incrementan y decrementan el valor de la variable en 1. Estos operadores son `++` y `--`, y son muy útiles en muchos casos. Por lo tanto, la mejor manera de escribir este código es:
+
+```csharp
+static void Main(string[] args)
+{
+     int a = 15;
+     a = a + 1; //now it is 16
+}
+```
+
+Sería:
+
+```csharp
+static void Main(string[] args)
+{
+    int a = 15;
+    a++; //now it is 16
+}
+```
+
+Lo mismo se aplica al `--` operador.
+
+Estos dos operadores tienen las notaciones de prefijo: `--variable`, `++variable` y las notaciones de sufijo: `variable--`, `variable++`. Aunque ambas notaciones cambiarán el valor en 1, el resultado será diferente.
+
+Un ejemplo práctico sería:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int a = 15;
+        int b = --a;
+
+        int c = 20;
+        int d = c--;
+
+        Console.WriteLine(a); // 14
+        Console.WriteLine(b); // 14
+        Console.WriteLine(c); // 19
+        Console.WriteLine(d); // 20
+    }
+}
+```
+
+Lo que podemos observar es que la notación prefija `a` primero decrementa el valor de la variable y luego le asigna ese valor `b`. Pero la expresión con notación sufija es diferente. Primero `c` se le asigna el valor a la `d` variable y luego se le decrementa en 1.
+
+````csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int a = 15;
+        int b = ++a;
+
+        int c = 20;
+        int d = c++;
+
+        Console.WriteLine(a); // 16
+        Console.WriteLine(b); // 16
+        Console.WriteLine(c); // 21
+        Console.WriteLine(d); // 20
+    }
+}
+```
