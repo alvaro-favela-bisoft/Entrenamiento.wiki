@@ -1,6 +1,6 @@
 ## Tipo de Datos.
 
-Los tipos de datos que representan números enteros se expresan con una cantidad determinada de bits. Para los núemros sin signo, el rango va de 0 a 2ⁿ⁻¹, y para los números con signo, de -2ⁿ⁻¹ a 2ⁿ⁻¹ - 1. Por lo tanto, si el tipo de dato tiene un tamaño de 8 bits, como el tipo de dato sbyte, podemos representar su rango de la siguiente manera: de -2⁷ a 2⁷⁻¹ = > de -128 a 127.
+Los tipos de datos que representan números enteros se expresan con una cantidad determinada de bits. Para los núemros sin signo, el rango va de `0` a `2ⁿ⁻¹`, y para los números con signo, de `-2ⁿ⁻¹` a `2ⁿ⁻¹ - 1`. Por lo tanto, si el tipo de dato tiene un tamaño de 8 bits, como el tipo de dato sbyte, podemos representar su rango de la siguiente manera: de `-2⁷` a `2⁷⁻¹ = >` de `-128` a `127`.
 
 En la tabla nos muestra diferentes tipos de datos que representan números enteros:
 
@@ -261,3 +261,139 @@ class Program
     }
 }
 ```
+
+# Conversión implícita
+
+Se pueden interpretar diferentes tipos de datos. Por ejemplo, el número 74 se puede interpretar como un entero, pero también como un número decimal `(74,0)`. Hay dos situaciones en las que se aplica la conversión implícita.
+
+La primera es cuando calculamos una expresión. El compilador adapta autómaticamente los tipos de datos que usamos en esa expresión:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        double b = 12.45;
+        int x = 10;
+        b = b + x;
+    }
+}
+```
+
+Aquí la `b` variabel es de tipo double y `x` es de tipo int. En la expresión `b + x`, el compilador convierte implicitamente `x` de int a double y luego asigna resultado a la variable `b`.
+
+La segunda situación para la conversión es cuando el compilador almacena el resultado en una variable:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int y = 20;
+        int x = 10;
+        double b;
+        b = y / x;
+    }
+}
+```
+
+<img width="406" height="60" alt="image" src="https://github.com/user-attachments/assets/d1525047-e308-49b9-af8a-8c44cd44c143" />
+
+En el ejemplo, vemos que tanto `x` como `y` son de tipo int, pero el resultado es de tipo double.
+
+Ahora veamos este ejemplo:
+
+```csharp
+int x = 21;
+int y = 5
+
+double b = x/y;
+```
+
+¿Que valor crees que este almacenado en la variable `b`?
+
+"El resultado es 4,2" no es correcta. Por supuesto, ahora surge la pregunta: "¿Pero por qué?".
+
+El compilador calcula primero la expresion del lado derecho y solo después convierte el resultado a un valor de tipo double. Por lo tanto, la expresión del lado derecho `x/y` consta de números enteros; en este ejemplo, es 4 (el valor está truncado). Después de ese cálculo, el compilador convierte el resultado a un valor de tipo double y asigna el valor a la variable b:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int y = 5;
+        int x = 21;
+        double b = x / y;
+    }
+}
+```
+
+<img width="516" height="84" alt="image" src="https://github.com/user-attachments/assets/f57156e3-83f0-4db0-9067-914e593ae2a3" />
+
+Podemos solucionar esto si queremos, utilizando la conversión explícita en cualquiera `x` de las `y` variables en la expresión.
+
+## Conversión explícita
+
+Para la converión explícita, necitamos escribir código adicional para convertir un tipo en otro. Tenemos dos maneras diferentes: usando un operador de conversión o usando la `Convert` clase.
+
+Veamos el siguiente ejemlo:
+
+<img width="684" height="203" alt="image" src="https://github.com/user-attachments/assets/b138856b-44d0-4b69-8148-9065c1cc3e9c" />
+
+El compilador se queja de una conversión no válida. Lo que nos falta aquí es el operador de conversión, así que vamos a usarlo:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int a;
+        double b = 10.7;
+
+        a = (int)b;
+    }
+}
+```
+
+<img width="397" height="81" alt="image" src="https://github.com/user-attachments/assets/7f489779-d410-4b7d-9f18-351f3967dba6" />
+
+Mediante la `(int)` conversión de tipos, podemos convertir nuestros tipos de datos de forma segura y el compilador lo aprueba. Sin embargo, el resultado no es el esperado. Aun así, es el resultado correcto. Es fundamental compreder que el operador de conversión puede reducir el tamaño mayor a uno con un rango menor, como por ejemplo al convertir un tipo de doble precisión a un entero.
+
+Ahora podemos aplicar el operador de conversión a nuestro ejemplo de la parte de Conversión Implícita para obtener el resultado correcto:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int x = 21;
+        int y = 5;
+
+        double b = (double)x / y;
+    }
+}
+```
+
+El resultado va ser 4.2
+
+## Uso de la clase Convert
+
+Podemos usar la clase Convert con sus métodos estáticos para convertir explícitamente un tipo base en otro tipo base:
+
+````csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        int a = 15;
+        string s = a; // this is not allowed
+
+        int c = 15;
+        string s1 = Convert.ToString(c); 
+        //or
+        string s2 = c.ToString();
+
+    }
+}
+```
+
