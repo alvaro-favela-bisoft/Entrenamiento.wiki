@@ -34,7 +34,7 @@ Los ejemplos incorrectos serían
 
 C# es un lenguaje sensible a mayúsculas y minúsculas, por lo que studentName no es lo mismo que StudentName.
 
-Pero si por alguna razón queremos nombrar nuestra variable con una palabra clave, para evitar conflictos, podemos usar el @ delante del nombre ejemplo:
+Pero si por alguna razón queremos nombrar nuestra variable con una palabra clave, para evitar conflictos, podemos usar el `@` delante del nombre ejemplo:
 
 ```csharp
 int @int; //valid
