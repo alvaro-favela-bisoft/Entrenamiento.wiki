@@ -380,7 +380,7 @@ El resultado va ser 4.2
 
 Podemos usar la clase Convert con sus métodos estáticos para convertir explícitamente un tipo base en otro tipo base:
 
-````csharp
+```csharp
 class Program
 {
     static void Main(string[] args)
