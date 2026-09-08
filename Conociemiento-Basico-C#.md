@@ -243,7 +243,7 @@ class Program
 
 Lo que podemos observar es que la notación prefija `a` primero decrementa el valor de la variable y luego le asigna ese valor `b`. Pero la expresión con notación sufija es diferente. Primero `c` se le asigna el valor a la `d` variable y luego se le decrementa en 1.
 
-````csharp
+```csharp
 class Program
 {
     static void Main(string[] args)
