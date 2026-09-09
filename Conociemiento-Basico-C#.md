@@ -1,4 +1,4 @@
-## Tipo de Datos.
+# Tipo de Datos.
 
 Los tipos de datos que representan números enteros se expresan con una cantidad determinada de bits. Para los núemros sin signo, el rango va de `0` a `2ⁿ⁻¹`, y para los números con signo, de `-2ⁿ⁻¹` a `2ⁿ⁻¹ - 1`. Por lo tanto, si el tipo de dato tiene un tamaño de 8 bits, como el tipo de dato sbyte, podemos representar su rango de la siguiente manera: de `-2⁷` a `2⁷⁻¹ = >` de `-128` a `127`.
 
@@ -107,7 +107,7 @@ class Program
 }
 ```
 
-## Tipos de Operadores en C#
+# Tipos de Operadores en C#
 
 Existen muchos operadores diferentes pero los operadores más utilizados son:
 
@@ -262,7 +262,9 @@ class Program
 }
 ```
 
-# Conversión implícita
+# Conversión de Tipos
+
+## Conversión implícita
 
 Se pueden interpretar diferentes tipos de datos. Por ejemplo, el número 74 se puede interpretar como un entero, pero también como un número decimal `(74,0)`. Hay dos situaciones en las que se aplica la conversión implícita.
 
@@ -397,7 +399,9 @@ class Program
 }
 ```
 
-# Imprimir la suma de dos valores enteros usando estructuras lineales
+# Estructuras lineales en C# con entradas e impresión de resultados.
+
+## Imprimir la suma de dos valores enteros usando estructuras lineales
 
 Primero haremos una aplicación que imprimia la suma de 2 valores enteros donde el usuario introduzca en la ventana de la consola.
 
@@ -437,4 +441,60 @@ The result is 33
 ```
 
 ## Uso de entradas (nombre y apellido) e impresión del nombre completo con estructuras lineales
+
+Escribiremos una aplicación que, para dos entradas proporcionadas (nombre y apellido), imprima el nombre completo en un formato: nombre<espacio>apellido.
+
+```csharp
+namespace FullNameGenerator
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("What is your first name:");
+            string name = Console.ReadLine();
+
+            Console.WriteLine("What is your last name:");
+            string lastName = Console.ReadLine();
+
+            string fullName = name + " " + lastName;
+            Console.WriteLine($"Your full name is: {fullName}");
+
+            Console.ReadKey();
+        }
+    }
+}
+```
+
+# Trabajar con cadenas de caracteres
+
+El tipo de cadena representa una matriz de caracteres, y su longitud está determinada por la la `Length` propiedad. Todas las posiciones de los caracteres dentro de esa cadena se enumera desde 0 hasta Longitud-1. C# nos proporciona muchos métodos diferentes para trabajar con cadenas y vamos a examinar los que se utilizan con mayor frecuencia.
+
+## Métodos Substring, IndexOf y LastIndexOf para cadenas de caracteres
+
+**Substring(int starIndex)** es el método que devuelve una parte de la cadena desde `startIndex` el principio hasta el final de la misma.
+
+**Substring(int startIndex, int length) es el método que devuelve una parte de la cadena con una longitud definida `startIndex`.
+
+En la práctica seria:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        string testString = "this is some string to use it for our example.";
+
+        string partWithoutLength = testString.Substring(10);
+        string partWithLength = testString.Substring(5, 10);
+
+        Console.WriteLine(partWithoutLength);
+        Console.WriteLine(partWithLength);
+
+        Console.ReadKey();
+    }
+}
+```
+
+**IndexOf()** es el método que devuelve la posición entera de la primera aparición del carácter o de una cadena dentro de la cadena seleccionada. Si ese valor no existe, el método devolverá -1.
 
