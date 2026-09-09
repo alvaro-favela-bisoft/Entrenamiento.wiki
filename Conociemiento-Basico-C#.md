@@ -498,3 +498,362 @@ class Program
 
 **IndexOf()** es el método que devuelve la posición entera de la primera aparición del carácter o de una cadena dentro de la cadena seleccionada. Si ese valor no existe, el método devolverá -1.
 
+Existen diferentes sobrecargas de este método: `IndexOf(char value)`, `IndexOf(string value)`, `IndexOf(char value, int startIndex)`, `IndexOf(string value, int startIndex)` etc. Si utilizamos este método con el `startIndex` parámetro, no buscaremos desde el principio de la cadena, sino desde esa posición hasta el final:
+
+```csharp
+int charPosition = testString.IndexOf('i');
+int stringPosition = testString.IndexOf("some");
+int charPosWithStartIndex = testString.IndexOf('s', 10);
+int stringPosWithStartIndex = testString.IndexOf("some", 10);
+```
+
+**LastIndexOf()** es el método que devuelve la posición de la última aparición de un carácter o de un valor de cadena. Este método tiene las mismas sobrecargas que el `IndexOf` método:
+
+```csharp
+int lastPosition = testString.LastIndexOf('o');
+int stringLastPosition = testString.LastIndexOf("is");
+```
+
+## Contiene, Comienza con, Termina con
+
+**Contains(String value)** es el método que devuelve verdadero si una cadena contiene el valor; de lo contrario, devolverá falso:
+
+```csharp
+bool containsResult = testString.Contains("for");
+```
+
+**El método StartsWitch(string value)** devuelve verdadero si una cadena comienza con el valor; de lo contrario, devulve falso. En contraerse, el método **EndsWith(string value)** devulve verdadero si una cadena termina con el valor; de lo contrario, devulve falso.
+
+```csharp
+bool startsWithResult = testString.StartsWith("bad");
+bool endsWithResult = testString.EndsWith("example");
+```
+
+## Retirar, insertar
+
+**El método Remove(int startIndex)** elimina caracteres de la cadena desde la `startIndex` posición hasta el final de la misma y devuelve la nueva cadena. Existe un método sobrecargado, **Remove(int startIndex, int count)**, que elimine un número especifíco de caracteres de la cadena desde la posición del índice inicial. Con el parámetro count, decidimos cuántos caracteres queremos eliminar.
+
+```csharp
+string loweredString = testString.Remove(10);
+string loweredStringWithCount = testString.Remove(10, 9);
+```
+
+**El método Insert(int startIndex, string value)** insert el valor en la cadena desde la `startIndex` posición especificada y devulve una cadena modificada:
+
+```csharp
+string stringWithInsert = testString.Insert(13, "UPDATED ");
+```
+
+## ToLower, ToUpper
+
+**La Funcion ToLower()** devuelve una nueva cadena con todas las letras en minusculas:
+
+**ToUpper()** devuelve una nueva cadena con todas las letras en mayúscula:
+
+```csharp
+string upperCaseString = testString.ToUpper();
+```
+
+## Ejemplos de uso de métodos de cadena en C#
+
+Creamos una aplicación que acepte como entrada el nombre y el apellido, separdos por espacios, y que luego imprima el nombre en una fila y el apellido en otra:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter your full name, blank space separated");
+        string fullName = Console.ReadLine();
+
+        int blankPosition = fullName.IndexOf(' ');
+        string name = fullName.Substring(0, blankPosition);
+        string lastName = fullName.Substring(blankPosition + 1);
+
+        Console.WriteLine(name);
+        Console.WriteLine(lastName);
+
+        Console.ReadKey();
+    }
+}
+```
+
+En el segundo ejemplo crear una aplicación que acepte como entrada una oración y elimine la primera y la última palabra de esa oración:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter your sentence: ");
+
+        string sentence = Console.ReadLine();
+
+        int firstBlankPosition = sentence.IndexOf(' ');
+            
+        string withoutFirstWord = sentence.Remove(0, firstBlankPosition + 1);
+
+        int lastBlankPosition = withoutFirstWord.LastIndexOf(' ');
+
+        string withoutFirstAndLast = withoutFirstWord.Remove(lastBlankPosition);
+
+        Console.WriteLine(withoutFirstAndLast);
+
+        Console.ReadKey();
+    }
+}
+```
+
+Este es el resultado:
+
+```csharp
+Enter your sentence:
+This is a new sentence with several words.
+is a new sentence with several
+```
+
+# Condiciones en C# con sentencias If-Else y Switch-Case
+
+## Condiciones básicas
+
+Si queremos ejecutar alguna expresión pero solo si se cumple alguna condición, entonces necesitamos usar sentencias condicionales. Para crear dicha sentencia necesitamos usar `if` las `else` palabras clave:
+
+```csharp
+if (condition)
+{
+    < expression1 > ;
+}
+else
+{
+    < expression2 > ;
+}
+```
+
+La condición es una expresión lógica que pueda resultar en verdadero o falso. Si es verdadero, se `<expression1>` ejecutará; de lo contrario, `<expression2>` se ejecutará. Después de cada expresión, debemos colocar el `;` signo.
+
+Podemos ejecutar más expresiones si el condición es verdadera o falsa:
+
+```csharp
+if (condition)
+{
+    < expression1 > ;
+    < expression2 > ;
+}
+else
+{
+    < expression3 > ;
+    < expression4 > ;
+}
+```
+
+Ejemplo 1: Crea una aplicación que determine el mayor de dos números enteros de entrada:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter the first number: ");
+        int first = Convert.ToInt32(Console.ReadLine());
+    
+        Console.WriteLine("Enter the second number: ");
+        int second = Convert.ToInt32(Console.ReadLine());
+
+        if(first > second)
+        {
+            Console.WriteLine($"The greater number is {first}");
+        }
+        else
+        {
+            Console.WriteLine($"The greater number is {second}");
+        }
+
+       Console.ReadKey();
+    }
+} 
+```
+
+El resultado:
+
+`Enter the first number:
+92
+Enter the second number:
+36
+The greater number is 92`
+
+No es necesario utilizar únicamente `if` palabras `else` clave en las sentencias condicionales, podemos agregar otra condición agregando `else if` una parte de bloque:
+
+```csharp
+if(condition1)
+{
+    < expression 1 > ;
+}
+else if(condition 2)
+{
+    < expression 2 > ;
+}
+else if(condition n)
+{
+    <expression n>
+}
+else
+{
+    < expression k > ;
+}
+```
+
+Ejemplo 2: Crea una aplicación que recibe como entrada cualquier cadena de texto y el color de la fuente (`r` para rojo, `g` para verde, `o` para otro). A continuación, debe imprimir esa cadena con el color seleccionado:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter your random string: ");
+        string sentence = Console.ReadLine();
+
+        Console.WriteLine("Choose your color: r for Red, g for Green, o for Other");
+        char color = Convert.ToChar(Console.ReadLine());
+
+        if(color == 'r')
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine(sentence);
+        }
+        else if(color == 'g')
+        {
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine(sentence);
+        }
+        else
+        {
+            Console.ForegroundColor = ConsoleColor.Blue;
+            Console.WriteLine(sentence);
+        }
+
+        Console.ReadKey();
+    }
+}
+```
+
+<img width="445" height="74" alt="image" src="https://github.com/user-attachments/assets/fb8ed678-d2c4-4457-8062-ce1679000c0b" />
+
+## Condiones anidadas en C#
+
+En C#, podemos escribir una instrucción condicional dentro de otra intrucción condicional si ese es uno de los requisitos de nuestro proyecto. Por lo tanto, la sintaxis básica se ve así:
+
+```csharp
+if (condition)
+{
+    if (condition2)
+    {
+        < expression1 > ;
+    }
+    else
+    {
+        < expression2 > ;
+    }
+}
+else
+{
+    < expression3 > ;
+}
+```
+
+**
+Aunque podemos crear sentencias condicionales anidadas, no las recomendamos demasiado, ya que darían lugar a una baja legibilidad.
+**
+
+Ejemplo 3: Crea una aplicación en la que el usuario ingrese un número entre 1 y 100. Si el número es menor que 50, nuestra aplicación mostrará una multiplicación por 5. Pero si el número es mayor que 50, para números impares, una multiplición por 3.
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter your number: ");
+        int number = Convert.ToInt32(Console.ReadLine());
+
+        if (number > 50)
+        {
+            if(number % 2 == 0) //reminder in division with two for even numbers is always a zero.
+            {
+                Console.WriteLine(number * 2);
+            }
+            else
+            {
+                Console.WriteLine(number * 3);
+            }
+        }
+        else
+        {
+            Console.WriteLine(number * 5);
+        }
+
+         Console.ReadKey();
+    }
+}
+```
+
+El resultado:
+
+`Enter your number:
+68
+136`
+
+## Sentencias Switch-case
+
+En una situación donde necesitamos más de una o dos condiciones para ejecutar alguna expresión, usar ramificaciones múltiples podría ser una ventaja. Para usar ramificaciones múltiples en C#, necesitamos usar `switch` las `case` palabras clave:
+
+```csharp
+switch (expression)
+{
+    case value1:
+       <expression 1> ;
+       break;
+    case value2:
+       <expression 2> ;
+       break;
+    default:
+       < expression3>;
+       break;
+}
+```
+
+Ejemplo 4: Crea una aplicación que acepte el número de mes como entrada e imprima el número de días de ese mes:
+
+```csharp
+static void Main(string[] args)
+{
+    Console.WriteLine("Enter the month number from 1 to 12");
+    int month = Convert.ToInt32(Console.ReadLine());
+
+    switch (month)
+    {
+        case 1: case 3: case 5:
+        case 7: case 8:
+        case 10: case 12:
+           Console.WriteLine("Number of days is 31");
+            break;
+        case 4: case 6:
+        case 9: case 11:
+            Console.WriteLine("Number of days is 30");
+            break;
+        case 2:
+            Console.WriteLine("Number of days is 28 or 29");
+            break;
+        default:
+            Console.WriteLine("Your number is not between 1 and 12");
+            break;
+    }
+
+    Console.ReadKey();
+}
+```
+
+El resultado:
+
+`Enter the month number form 1 to 12
+9
+Number of days is 30`
+
