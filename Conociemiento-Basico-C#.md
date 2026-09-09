@@ -397,3 +397,44 @@ class Program
 }
 ```
 
+# Imprimir la suma de dos valores enteros usando estructuras lineales
+
+Primero haremos una aplicación que imprimia la suma de 2 valores enteros donde el usuario introduzca en la ventana de la consola.
+
+Vamos a crear la aplicación de consola y nombrarla `SumGenerator`. Luego, escribamos este código dentro el `Main`:
+
+```csharp
+namespace SumGenerator
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Write the first integer:");
+            int first = Convert.ToInt32(Console.ReadLine());
+
+            Console.WriteLine("Write the second integer:");
+            int second = Convert.ToInt32(Console.ReadLine());
+
+            int result = first + second;
+            Console.WriteLine($"The result is {result}");
+
+            Console.ReadKey();
+        }
+    }
+}
+```
+
+Con esta `Console.WriteLine()` instrucción, mostramos el mensaje en la consola y pasamos a la siguiente línea. La `Console.ReadLine()` intrucción leerá nuestra entrada, pero es de tipo cadena y necesitamos un entero. Por lo tanto, debemos convertirla con la `Convert.ToInt32()` intrucción. Finalmente, calculamos la suma y la imprimimos. La `Console.ReadKey()` intrucción está aquí solo para mantener abierta la consola.
+
+Iniciamos la aplicación e introduzcamos dos números enteros:
+
+```csharp
+Write the first integer:
+5
+Write the second integer:
+The result is 33
+```
+
+## Uso de entradas (nombre y apellido) e impresión del nombre completo con estructuras lineales
+
