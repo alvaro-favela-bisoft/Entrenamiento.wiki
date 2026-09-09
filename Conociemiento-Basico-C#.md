@@ -857,3 +857,441 @@ El resultado:
 9
 Number of days is 30`
 
+# Bucles While, For y Do-While
+
+## Bucle While
+
+El bucle While es un bucle con una precondición. Esto significa que primero verificamos una condición y luego, si la condicion es verdadera, ejecutamos nuestra expresión:
+
+```csharp
+while(condition)
+{
+   < expression > ;
+}
+```
+
+Ejemplo 1: Creamos una aplicación que calcule la suma de todos los números desde n hasta m (entradas proporcionadas por el usuario):
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter the integer n number:");
+        int n = Convert.ToInt32(Console.ReadLine());
+
+        Console.WriteLine("Enter the integer m number");
+        int m = Convert.ToInt32(Console.ReadLine());
+
+        int sum = 0;
+
+        while(n <= m)
+        {
+            sum += n;
+            n++;
+        }
+
+        Console.WriteLine($"Sum from n to m is {sum}");
+        Console.ReadKey();
+    }
+}
+```
+
+El resultado es 
+`Enter the integer n number:
+5
+Enter the integer m number
+25
+Sum from n to m is 315`
+
+Vamos a explicar el código anterior.
+
+Dado que calculamos la suma de todos los números desde "n" hasta "m", necesitamos una variable para almacenar ese valor. Esta variable debe inicializarse con un cero. De lo contrario, nuestra aplicación no se compilará correctamente, ya que la variable de suma no estará asignada.
+
+En un bucle while, recorremos todos los números desde `n` hasta `m` y sumamos cada número a la variable suma. Usamos esta expresión: `sum += n;` que es una forma más corta de  `sum = sum + n;`
+
+Finalmente, necesitamos incrementar la `n` variable en 1. Sin eso, tendríamos un bucle infinito porque el valor de la `n` variable siempre sería menor el valor de la `m` variable.
+
+Debemos usar bucles while cuando el número de iteraciones es incierto. Esto significa que podríamos repetir la iteración hasta que se cumpla alguna condición, pero no sabemos cuántas iteraciones serían necesarias para que se cumpla dicha condición.
+
+## Bucle for
+
+El bucle for es otro tipo de bucle con una precondición. Usamos la siguiente sintaxis para escribirlo en C#:
+
+```csharp
+for (initialization; condition; progression;)
+{
+    <loop body > ;
+}
+```
+
+La inicialización se realiza al inicio del bucle para asignar un valor a la variable. La condición determinada cuándo finaliza el bucle. La progresión consiste en incrementar o decrementar la variable inicializada. EL cuerpo del bucle contiene todas las expresiones que se ejecutarán mientras la condición sea verdadera.
+
+Es importante saber el orden de ejecución es: Inicialización, Condición, Cuerpo del bucle, Progresión.
+
+Ejemplo 1: Creamos una aplicación que calcule la suma de todos los números desde n hasta m (entradas proporcionadas por el usuario):
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter the integer n number:");
+        int n = Convert.ToInt32(Console.ReadLine());
+
+        Console.WriteLine("Enter the integer m number");
+        int m = Convert.ToInt32(Console.ReadLine());
+
+        int sum = 0;
+
+        for(int i = n; i <= m; i++)
+        {
+            sum += i;
+        }
+
+        Console.WriteLine($"Sum from n to m is {sum}");
+
+        Console.ReadKey();
+
+    }
+}
+```
+
+El resultado es:
+
+`Enter the integer n number:
+98
+Enter the integer m number:
+327
+Sum from n to m is 48875`
+
+Ejemplo 2: Creamos una aplicación que imprima todos los números enteros desde n hasta 1:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter number n that is greater than 1: ");
+        int n = Convert.ToInt32(Console.ReadLine());
+
+        for (int i = n; i >= 1; i--)
+        {
+            Console.WriteLine(i);
+        }
+
+        Console.ReadKey();
+    }
+}
+```
+
+resultado:
+
+`Enter number n that is greater than 1:
+10
+10
+9
+8
+7
+6
+5
+4
+3
+2
+1`
+
+Debemos usar bucles for cuando sabemos cuántas iteraciones vamor a realizar. Esto significa que podamos iterar sobre todos los elementos de una colección o que tenemos un punto final para las iteraciones.
+
+## Bucle Do While
+
+El bucle do-while es un bucle postcondición. Esto significa que el cuerpo se ejecuta primero y la condición comprueba después. Es totalmente opuesto a los ejemplos de bucles anteriores.
+
+Analicemos la implementación de este bucle:
+
+```csharp
+do
+{
+    < expression > ;
+} while (condition);
+```
+
+Ejemplo 1: Creamos una aplicación que calcule la suma de todos los números desde n hasta m (entradas proporcionadas por el usuario):
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter the integer n number:");
+        int n = Convert.ToInt32(Console.ReadLine());
+
+        Console.WriteLine("Enter the integer m number");
+        int m = Convert.ToInt32(Console.ReadLine());
+
+        int sum = 0;
+
+        do
+        {
+            sum += n;
+            n++;
+        } while (n <= m);
+
+        Console.WriteLine($"The sum from n to m is {sum}");
+        Console.ReadKey();
+    }
+}
+```
+
+Resultado:
+
+`Enter the integer n number:
+24
+Enter the integer m number:
+38
+The sum from n to m is 465`
+
+Ejemplo 2: Crea una aplicación que imprima la suma de todos los números pares hasta n:
+
+```csharp
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Enter the upper border number n: ");
+        int n = Convert.ToInt32(Console.ReadLine());
+
+        int sum = 2;
+        int startingNumber = 4;
+
+        do
+        {
+            sum += startingNumber;
+            startingNumber += 2;
+        }while (startingNumber <= n);
+
+        Console.WriteLine($"Sum of all the even numbers to n is {sum}");
+        Console.ReadKey();
+    }
+}
+```
+
+Resultado:
+
+`Enter the upper border number n:
+10
+Sum of all the even numbers to n is 30`
+
+# Manejo de Excepciones
+
+## ¿Que es una excepción?
+
+Una excepción es un **comportamiento inesperado que pueda interrunpir la ejecución de nuestro programa**. Las excepciones comunes incluyen entradas no válidas, divisiónes por cero y errores de archivo no encontrado.
+
+El manejo de excepciones de C# se difine mediante cuatro palabras clave: `try`, `catch`, `finally`, y `throw`. Usamos estas palabras clave en nuestro código para manejar cualquier excepción que pueda ocurrir durante la ejecución.
+
+Echemos un vistazo a las palabras clave para el manejo de excepciones:
+
+<img width="512" height="407" alt="image" src="https://github.com/user-attachments/assets/77bff3db-c688-42e5-a69c-bb3c8a655ed2" />
+
+## Configuración del proyecto de manejo de excepciones
+
+Vamor a crear una aplicación sencilla. El objetivo de nuestro proyecto es recuperar un usuario de nuestra base de datos.
+
+```csharp
+public class User
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+}
+```
+
+Entonces necesitamos crear una `GetUserResult` clase:
+
+```csharp
+public class GetUserResult
+{
+    public bool IsSuccessful { get; set; }
+    public string? ErrorMessage { get; set; }
+    public User? User { get; set; }
+
+    public static GetUserResult Success(User user)
+    {
+        return new GetUserResult
+        {
+            User = user,
+            IsSuccessful = true,
+        };
+    }
+
+    public static GetUserResult Error(string errorMessage)
+    {
+        return new GetUserResult
+        {
+            ErrorMessage = errorMessage
+        };
+    }
+}
+```
+
+A continueción, vamos a crear una `UserService` clase que gestiones la búsqueda de usuarios:
+
+```csharp
+public class UserService
+{
+    private readonly List<User> _users = new()
+    {
+        new User { Id = 1, Name = "Code Maze"},
+        new User { Id = 2, Name = "John Doe"}
+    };
+
+    public User GetById(int id)
+    {
+        var user = _users.First(x => x.Id == id);
+
+        return user;
+    }
+}
+```
+
+Ahora, veamos una aplicación de ejemplo:
+
+```csharp
+var userService = new UserService();
+var user = userService.GetById(id);
+Console.WriteLine($"Got user with ID: {user.Id}");
+
+return GetUserResult.Success(user);
+```
+
+Sin embargo, por muy sencillo que parezca este código, hay muchos factores que podrían provocasr fallos en nuestra aplicación. Debemos asegurarnos de que la búsqueda de usuarios no se bloquee, independientemente de lo que ocurra durante la ejecución.
+
+En C#, logramos esto utilizando los `try-catch`:
+
+El `try` bloque es la sección de codigo **donde podrían ocurrir excepciones**. Cuando se produce una excepción en esta sección, se ejecuta el bloque catch correspondiente. El bloque catch que se ejecuta depende del tipo de excepción que se haya produciodo.
+
+Para **manejar las excepciones que puedan producirse en el** `try` **bloque**, `catch` se utiliza un bloque. El `catch` bloque es la parte que **se ejecuta cuando se produce una excepción en el bloque try correspondiente**.
+
+## Un único bloque Try-Catch para el manejo de excepciones
+
+La unidad de manejo de excepciones más básica es el `try-catch` bloque que consta de un solo `try` bloque `catch`.
+
+Esto suele utilizar cuando necesitamos gestionar todas las excepciones que se produzcan en una parte específica de nuestro código, independientemente del tipo de excepción que se encuentre.
+
+En C#, podemos implementar el manejo de excepciones utilizando el `try-catch` bloque:
+
+```csharp
+var userService = new UserService();
+
+try
+{
+    var user = userService.Get(id);
+    Console.WriteLine($"Got user with ID: {user.Id}");
+
+    return GetUserResult.Success(user);
+}
+catch (Exception ex)
+{
+    Console.WriteLine("An Unexpected Error has occurred.");
+    throw;
+}
+```
+
+Aquí, envolvemos el código en un `try` bloque precedido por otro `catch` bloque que **maneja todas las excepciones que puedan ocurrir** en dicho `try` bloque.
+
+## Bloques Try-Catch anidados para el manejo de excepciones
+
+En otros casos, podríamos necesitar **diferentes niveles de manejo de excepciones.**  En tales casos, podemos usar `try-catch` bloques anidados, donde el `try-catch` bloque interno **maneja excepciones específicas** `try-catch`, mientras que el bloque externo **se ocupade las excepciones generales**.
+
+Sin embargo, debemos **evitar el uso excesivo de bloques try-catch anidados**, ya que dificulta la lectura y el mantenimiento del código.
+
+Primero, necesitamos extender la `UserService` clase para introducir un método que podría causar una excepción:
+
+```csharp
+public class UserService
+{
+    private readonly List<User> _users = new()
+    {
+        new User { Id = 1, Name = "Code Maze"},
+        new User { Id = 2, Name = "John Doe"}
+    };
+
+    public User GetById(int id)
+    {
+        ValidateID(id);
+
+        var user = _users.First(x => x.Id == id);
+
+        return user;
+    }
+
+    private static void ValidateID(int id)
+    {
+        if (id <= 0 || id >= 1000)
+            throw new ArgumentException();
+    }
+}
+```
+
+Aquí, agregamos un `ValidateID()` método que lanzará una excepción `ArgumentException` si el `id` argumento que proporcionamos está fuera de los limites.
+
+Entonces necesitamos actualizar nuestra aplicación de ejemplo para que maneje lo siguiente `ArgumentException`: 
+
+```csharp
+var userService = new UserService();
+
+try
+{
+    try
+    {
+        var user = userService.GetById(id);
+        Console.WriteLine($"Got user with ID: {user.Id}");
+
+        return GetUserResult.Success(user);
+    }
+    catch (ArgumentException)
+    {
+        return GetUserResult.Error("User Id should be between 1 and 1000.");
+    }
+}
+catch (Exception)
+{
+    Console.WriteLine("An Unexpected Error has occurred.");
+    throw;
+}
+```
+
+Aquí, introducimos otro `try-catch` dentro del primero `try` para gestionar cualquier `ArgumentException` excepción que genere nuestro código. De esta forma, podemos gestionar los errores de manera especifíca según el tipo de excepción que se produzca.
+
+## Múltiples bloques catch para el manejo de excepciones
+
+En ocaciones, es posible que necesitemos **gestionar diferentes tipos de excepciones para el mismo** `try`. En tales casos, podemos usar varios `catch` dentro del mismo `try` y, a continuación, **añadir lógica específica para cada tipo de excepción.**
+
+Vamos a actualizar nuestra aplicación de ejemplo para que devulva un mensaje personalizado en caso de que `InvalidOperationException` se produzca una excepción durante la ejecución:
+
+```catch
+var userService = new UserService();
+
+try
+{
+    try
+    {
+        var user = userService.GetById(id);
+        Console.WriteLine($"Got user with ID: {user.Id}");
+
+        return GetUserResult.Success(user);
+    }
+    catch (ArgumentException)
+    {
+        return GetUserResult.Error("User Id should be between 1 and 1000.");
+    }
+    catch (InvalidOperationException)
+    {
+        return GetUserResult.Error("User not found.");
+    }
+}
+catch (Exception)
+{
+    Console.WriteLine("An Unexpected Error has occurred.");
+    throw;
+}
+```
