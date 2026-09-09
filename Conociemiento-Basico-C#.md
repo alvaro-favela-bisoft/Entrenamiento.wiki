@@ -1268,7 +1268,7 @@ En ocaciones, es posible que necesitemos **gestionar diferentes tipos de excepci
 
 Vamos a actualizar nuestra aplicación de ejemplo para que devulva un mensaje personalizado en caso de que `InvalidOperationException` se produzca una excepción durante la ejecución:
 
-```catch
+```csharp
 var userService = new UserService();
 
 try
@@ -1295,3 +1295,225 @@ catch (Exception)
     throw;
 }
 ```
+
+Aquí, agregamos otro `catch` debajo del `try-catch` interno para manejar la excepción `InvalidOperationException`. Debemos **colocar los manejadores de excepciones específicos antes que los generales**; de lo contrario, el compilador mostrará un error.
+
+## Bloque Try-Catch-Finally para el manejo de excepciones
+
+Este `finally` **se ejecuta independientemente de si se ha producido una excepción o no**. En este bloque se **realizan las tareas de limpieza,** como **cerrar las conexiones a la base de datos , liberar recursos y garantizar que se ejecuten los procedimientos necesarios.**
+
+En la mayoría de los casos, el `finally` se asocia a otro `try-catch` para que se ejecute al final de este `try` último, o al final del bloque catch si se produce una excepción. Consideremos que debemos borrar nuestra base de datos al finalizar la operación, independientemente de si se produce una excepción.
+
+Primero, agreguemos un `Clear()` método a nuestra `UserService` clase:
+
+```csharp
+public class UserService
+{
+    private readonly List<User> _users = new()
+    {
+        new User { Id = 1, Name = "Code Maze"},
+        new User { Id = 2, Name = "John Doe"}
+    };
+
+    public User GetById(int id)
+    {
+        ValidateID(id);
+
+        var user = _users.First(x => x.Id == id);
+
+        return user;
+    }
+
+    private static void ValidateID(int id)
+    {
+        if (id <= 0 || id > 1000)
+            throw new ArgumentException();
+    }
+
+    public void Clear() => _users.Clear();
+}
+```
+
+Implementamos un `Clear()` método para restablecer el `_users` campo que contiene nuestro datos.
+
+A continuación, en nuestra aplicación de ejemplo, agreguemos un `finally`:
+
+```csharp
+var userService = new UserService();
+
+try
+{
+    var user = userService.GetById(id);
+    Console.WriteLine($"Got user with ID: {user.Id}");
+
+    return GetUserResult.Success(user);
+}
+catch (Exception)
+{
+    Console.WriteLine("An Unexpected Error has occurred.");
+    throw;
+}
+finally
+{
+    userService?.Clear();
+}
+```
+
+En el `finally`, llamamos al `Clear()` método de la `UserService` clase, **asegurándonos de que se llame tanto si nuestro código se ejecuta correctamente como si falla**.
+
+## Uso del bloque Try-Finally
+
+En otros casos, podríamos necesitar **asegurarnos de que ciertas operaciones de limpieza se realicen** independientemente de si se produce una excepción durante la ejecución durante la ejecución, **sin necesidad de gestionarla.** En tales casos, utilizamos **try-finally** sin el catch.
+
+Añadamos un nuevo método que registre el usuario devuelto:
+
+```csharp
+private static void LogUserDetails(User user)
+{
+    var previousColor = Console.ForegroundColor;
+    try
+    {
+        Console.ForegroundColor = ConsoleColor.Green;
+        ArgumentNullException.ThrowIfNull(user, nameof(user));
+        Console.WriteLine($"ID: {user.Id}");
+        Console.WriteLine($"Name: {user.Name}");
+    }
+    finally
+    {
+        Console.ForegroundColor = previousColor;
+    }
+}
+```
+
+Aquí, en el `try`, cambiamos `Console.ForegroundColor` para `ConsoleColor.Green` poder distinguirlo de los demás registros. Sin embargo, también agregamos un `finally` para asegurar que la `Console.Foreground` propiedad vuelva al color anterior incluso si ocurre una excepción durante el proceso de registro.
+
+## Excepciones personalizadas
+
+C# tambien nos permite **crear excepciones personalizadas** que se ajusten al dominio de nuestra aplicación. Podemos lograr esto creando una clase que extienda la `Exception` clase.
+
+Vamos a crear una excepción personalizada que será lanzada por el `ValidateID()` método:
+
+```csharp
+public class InvalidUserIdException : Exception
+{
+}
+```
+
+Aquí, creamos la clase `InvalidUserIdException` que hereda de la `Exception` clase genérica.
+
+Ahora actualicemos nuestro `ValidateID()` método para que lance nuestra excepción personalizada:
+
+```csharp
+private static void ValidateID(int id) 
+{ 
+    if (id <= 0 || id > 1000) 
+        throw new InvalidUserIdException(); 
+}
+```
+
+Ahora bien, si el `id` argumento proporcionado está fuera de los límites especificados, el entorno de ejecución lanzará nuestra excepción personalizada.
+
+Finalmente, tenemos que actualizar el `GetUserById()` método para **manejar nuestra excepción personalizada:**
+
+```csharp
+var userService = new UserService();
+
+try
+{
+    try
+    {
+        var user = userService.GetById(id);
+        Console.WriteLine($"Got user with ID: {user.Id}");
+
+        return GetUserResult.Success(user);
+    }
+    catch (InvalidUserIdException)
+    {
+        return GetUserResult.Error("User Id should be between 0 and 1000.");
+    }
+    catch (InvalidOperationException) 
+    { 
+        return GetUserResult.Error("User not found."); 
+    }
+}
+catch (Exception)
+{
+    Console.WriteLine("An Unexpected Error has occurred.");
+    throw;
+}
+```
+
+Aquí, reemplazamos el `ArgumentException` con nuestro `InvalidUserIdException`, haciendo que nuestro código sea más legible y más fácil de mantener.
+
+## Manejo condicionales de excepciones
+
+A veces necesitamos devolver **mensajes diferentes al usuario ante la misma excepción, dependiendo de distintas condiciones.** En este caso, podemos utilizar **el manejo de excepciones condicionales**, donde trandríamos varios bloques `catch` para  la misma excepción con diferentes condiciones.
+
+Vamos a actualizar nuestro `GetUserById()` método para que devuelva diferentes mensajes de error según el valor del `id` parámetro:
+
+```csharp
+var userService = new UserService();
+
+try
+{
+    try
+    {
+        var user = userService.GetById(id);
+        Console.WriteLine($"Got user with ID: {user.Id}");
+
+        return GetUserResult.Success(user);
+    }
+    catch (InvalidUserIdException) when (id <= 0)
+    {
+        return GetUserResult.Error("User Id should be a positive number.");
+    }
+    catch (InvalidUserIdException) when (id >= 1000)
+    {
+        return GetUserResult.Error("User ID should be smaller than 1000.");
+    }
+    catch (InvalidOperationException) 
+    { 
+        return GetUserResult.Error("User not found."); 
+    }
+}
+catch (Exception)
+{
+    Console.WriteLine("An Unexpected Error has occurred.");
+    throw;
+}
+```
+
+Utilizando la palabra clave `when`, devolvemos un mensaje de error específico en el caso de que el parámetro `id` sea menor que 1, y otro mensaje de error cuando el parámetro `id` sera mayor que 999.
+
+## Excepciones comunes
+
+<img width="786" height="537" alt="image" src="https://github.com/user-attachments/assets/32edeb7a-d49a-4ce4-bbef-16b88153faef" />
+
+## Manejo global de excepciones
+
+Con el manejo global de excepciones , podemos gestionarlas a nivel global en la aplicación. De esta forma, garantizamos que cualquier excepción, en cualquier parte de la aplicación, se gestione correctamente. Esto nos ayudará a manejar todas las excepciones inesperadas , pudiendo finalizar la aplicación  o utilizar el registro global de excepciones .
+
+Vamos a crear una `GlobalExceptionHandler` clase que incluya un `HandleException()` método:
+
+```csharp
+public static class GlobalExceptionHandler
+{
+    public static void HandleException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is not Exception exception) 
+        {
+            return;
+        }
+
+        Console.WriteLine("Global Exception Handler caught an exception: " + exception.Message);
+    }
+}
+```
+
+Aquí, en nuestro `HandleException()` método, comprobamos si el `ExceptionObject` valor pasado como parámetro del método es un valor `Exceptiono` no, y registramos un mensaje en la consola si lo es.
+
+A continuación, debemos registrar nuestro `HandleException()` método en nuestra aplicación:
+
+`AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler;`
+
+Esto se logra mediante el uso del `AppDomain.CurrentDomain.UnhandledExceptionevento` para registrar el `HandleException()` método. Esto permite centralizar la gestión de errores, lo que permite a los desarrolladores manejar los problemas inesperados de manera uniforme e **implementar estrategias consistentes de manejo de errores en toda la aplicación.**
