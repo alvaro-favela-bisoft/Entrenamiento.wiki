@@ -1517,3 +1517,201 @@ A continuación, debemos registrar nuestro `HandleException()` método en nuestr
 `AppDomain.CurrentDomain.UnhandledException += GlobalExceptionHandler;`
 
 Esto se logra mediante el uso del `AppDomain.CurrentDomain.UnhandledExceptionevento` para registrar el `HandleException()` método. Esto permite centralizar la gestión de errores, lo que permite a los desarrolladores manejar los problemas inesperados de manera uniforme e **implementar estrategias consistentes de manejo de errores en toda la aplicación.**
+
+# Modificadores de acceso
+
+Los modificadores de acceso especifican la aceesibilidad de un objeto y de todos sus miembros en un proyecto de c#. Por lo tanto, **ayudan a garantizar la encapsulación al limitar el alcance de los miembros y protegerlos del acceso o la modicación no deseados.** Además, todos los tipos de C# tienen modificadores de acceso implementados, incluso si no se especifican (se aplica el modificador de acceso predeterminado).
+
+Aunque este tema está más relacionado con el concepto de programación orientada a objetos, hablaremos de él ahora, lo que facilitará la comprensión del siguiente artículo sobre métodos, que depende en gran medida de los modificadores de acceso.
+
+## Tipos de modificadores de acceso
+
+C# proporciona cuatro tipos de modificadores de acceso: privado, público, protegido, interno y dos combinaciones: protegido-interno y privado-protegido.
+
+Cada uno de estos modificadores de acceso proporciona un nivel diferente de accesibilidad y visibilidad, y podemos utilizarlos para controlar el comportamiento de nuestra clase y objetos.
+
+Analicemos cada modificadores de acceso con más detalle.
+
+## Modificador de acceso privado
+
+El `private` modificador de acceso es el más restrictivo de los modificadores de acceso. **Los miembros declarados con el modificador de acceso privado solo son accesibles dentro de la clase en la que se declaran.**
+
+**Cuando marcamos una clase como** `private`, **otras clases no pueden heredar de ella.**
+
+Vamos a entender esto con la `BankAccount` clase:
+
+```csharp
+public class BankAccount
+{
+    private int _balance;
+
+    public int GetBalance()
+    {
+        return _balance;
+    }
+
+    public void Deposit(int amount)
+    {
+        _balance += amount;
+    }
+
+    public void Withdraw(int amount)
+    {
+        if (_balance - amount >= 0)
+        {
+            _balance -= amount;
+        }
+    }
+}
+```
+
+Aquí, el `_balance` campo se declara con un `private` modificador de acceso, lo que significa que solo podemos acceder a él dentro de la `BankAccount` clase.
+
+Los métodos `GetBalance()`, `Deposit()`, y `Withdraw()` son miembros púbicos y, por lo tanto, cualquier clase externa `BankAccount` también puede acceder a ellos:
+
+```csharp
+var account = new BankAccount();
+
+account.Deposit(100);
+var balance = account.GetBalance();
+            
+Console.WriteLine(balance);
+```
+
+Sin embargo, si intentamos establecer el valor del `_balance` campo, obtenemos un error de compilación que dice "**BankAccount.balance es inaccesible debido a su nivel de protección**":
+
+```csharp
+account._balance //compiler error
+```
+
+El `private` modificador de acceso se utiliza normalmente cuando un miembros está destinado únicamente para uso interno y no debe ser accesible desde otras partes del programa. De este modo, permite ocultar los detalles de implementación de una clase y proteger a sus miembros del acceso o la modificación no deseados.
+
+## Modificador de acceso público
+
+El modificador de acceso público es el más permisivo de los modificadores de acceso. **Los miembros declarados con el modificador de acceso público son accesibles desde cualquier parte del código, incluidas las clases derivadas.**
+
+**Cuando declaramos una clase** `public`, **cualquier otra clase puede heredar de ella.**
+
+Vamos a crear una clase para entender esto mejor:
+
+```csharp
+public class Calculator
+{
+    public int Value { get; set; }
+    public int IncrementValue(int value)
+    {
+        return value + 1;
+    }
+}
+```
+
+La `Calculator` clase tiene una `Value` propiedad y un `IncrementValue()` método.
+
+Tanto la `Value` propiedad como el `IncrementoValue()` método se declaran con un `public` modificador de acceso, por lo que podemos acceder a ella desde fuera de la `Calculator` clase desde la `Program` clase:
+
+```csharp
+var calculator = new Calculator();
+
+calculator.Value = 15;
+var result = calculator.IncrementValue(calculator.Value);
+
+Console.WriteLine(result);
+```
+
+Por lo tanto, el `public` modificador de acceso permite crear clases con interfaces públicas bien definidas, que podemos usar y probar fácilmente desde otra partes del código.
+
+## Modificador de acceso protegido
+
+La palabra clave `**protected**` implica que el objeto es accesible **dentro de la clase y en todas las clases que derivada de ella**. Hablaremos con más detalle sobre la herencia en el módulo 2 sobre programación orientada a objetos.
+
+Vamos a crear una clase `Shape` para entederlo:
+
+```csharp
+public class Shape
+{
+    protected int Width { get; set; }
+    protected int Height { get; set; }
+
+    public virtual int GetArea()
+    {
+        return Width * Height;
+    }
+}
+```
+
+Aquí, declaramos una propiedad `Width` y una `Height` propiedad con el `protected` modificador de acceso, lo que significa que solo son accesible desde dentro de la `Shape` clase y sus clases derivadas.
+
+El `GetArea()` método es un `public` método y lo marcamos como virtual, para que una clase derivada pueda sobrescribirlo.
+
+Ahora, vamos a crear una clase que herede de `Shape`:
+
+```csharp
+public class Rectangle : Shape
+{
+    public Rectangle(int width, int height)
+    {
+        Width = width;
+        Height = height;
+    }
+}
+```
+
+El uso del `protected` modificador de acceso `Shape` permite que la clase derivada `Rectangle` acceda a los `Width` campos `Height` heredados de la clase base:
+
+```csharp
+var rectangle = new Rectangle(10, 5);
+            
+var area = rectangle.GetArea();
+            
+Console.WriteLine(area);
+```
+
+Por lo tanto, en C# utilizamos el `protected` modificador de acceso para crear clases derivadas especializadas que pueden acceder a los miembros de una clase base.
+
+## Modificador de acceso interno
+
+La palabra clave **interna** especifica que el objeto solo es accesible dentro de su propio ensamblado, pero no en otros ensamblados.
+
+**Los miembros declarados con el `internal` modificador de acceso no son accesibles desde fuera del ensamblado (proyecto). También funciona como valor predeterminado si no se especifica ningún modificador de acceso explícito para una clase o sus miembros.**
+
+Vamos a crear una clase para entender esto:
+
+```csharp
+internal class Logger
+{
+    internal string LogMessage(string message)
+    {
+        return $"Logged at {DateTime.Now}, Message: {message}";
+    }
+}
+```
+
+Aquí tenemos un `LogMessage()` método declarado con el `interal` modificador de acceso. Esto restringe el acceso al método únicamente dentro del mismo ensamblado:
+
+```csharp
+var logger = new Logger();
+            
+var messageLog = logger.LogMessage("This is a message");
+
+Console.WriteLine(messageLog);
+```
+
+Ahora bien, si intentamos acceder al `LogMessage()` método fuera del ensamblado actual, obtenemos un error de compilación.
+
+Añadamos otro proyecto con nombre `AnotherAssembly` a nuestro proyecto existente y creemos una clase para intentar acceder nuestra `Logger` clase:
+
+```csharp
+public class ExternalLogger
+{
+    public void ExternalLogMessage(string message)
+    {
+        var logger = new AccessModifiersInCsharp.Logger();
+        logger.LogMessage(message);
+    }
+}
+```
+
+Aquí, si intentamos instanciar la `Logger` clase o acceder al `LogMessage()` método que existe en el `AccessModifiersInCsharp` ensamblado, obtenemos un error de compilación "**inaccesible debido a su nivel de protección**".
+
+En conclusión, el  internal modificador de acceso permite crear clases que son útiles dentro del mismo ensamblado, pero que no forman parte de la API pública.
+
