@@ -45,3 +45,27 @@ ser que en las últimas versiones ya no te pregunta por esta opción.
 1. Abrir el Proyecto en Visual Studio Code:
    * Si no lo has hecho ya, abre VSC y selecciona File > Open Folder...
    * Navega a la carpeta del proyecto que acabas de crear y ábrela.
+1. Ejecutar el proyecto Angular.
+   * Iniciar el servidor de Desarrollo:
+     * Con el proyecto abierto en Visual Studio Code, abre la terminal integrada(Ctrl + o Cmd + en macOS).
+     * Ejecuta el siguiente comando para iniciar el servidor de desarrollo:  `ng serve`
+     * Angular CLI compilará la aplicación y lanzará un servidor de desarrollo en `http://localhost:4200.`
+1. Ver la aplicación en el Navegador:
+   * Una vez que el servidor de desarrollo esté ejecutandose, abre tu navegador y visita `http://localhost:4200`
+   * Deberías ver la aplicación Angular por defecto, con una pantalla de bienvenida de Angualar.
+1. Monitoreo de Cambios:
+   * El servidor de desarrollo continuará ejecutandose y observará cualquier cambio que realices en el código. Cualquier modificación se reflejará automáticamente en el navegador sin necesidad de recargar la página.
+1. Editar y personalizar tu proyecto:
+   * Abre src/app/app.component.html en el editor de Visual Studio Code.
+   * Modifica el contenido de este archivo para cambiar lo que se muestra en la
+página principal de tu aplicación Angular
+   * Guarda los cambios y observa cómo se actualiza automáticamente en el
+navegador
+1. Agregar nuevos componentes:
+   * Puedes agregar nuevos componentes a tu proyecto utilizando Angular CLI.
+Por ejemplo, para crear un nuevo componente llamado mi-componente: `ng generate component mi-componente`
+   * Esto creará un nuevo componente y lo registrará automáticamente en tu aplicación.
+
+# Conclusión:
+
+Con esto hemos creado y ejecutado con éxito un proyecto angular utilizando Visual Studio Codo, este editor de codigo nos proporcionara todas las herramientas necesarias para escribir, depurar y gestionar tu código de manera eficiente, así que estamos listos para empezar a trabajar con Angular.
