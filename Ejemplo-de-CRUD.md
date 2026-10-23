@@ -2,12 +2,14 @@ Para este CRUD estaremos usando clean architecture, usando las DDD (Domain-Drive
 
 # Capa Domain
 
+------------------------------------------------------------------
+PROPÓSITO: Representa el concepto de negocio "Producto" y protege sus reglas.
+Es el corazón de la aplicación: no depende de EF, de HTTP ni de ninguna otra capa.
+------------------------------------------------------------------
+
 ```CSharp
 // Entities/Producto.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Representa el concepto de negocio "Producto" y protege sus reglas.
-// Es el corazón de la aplicación: no depende de EF, de HTTP ni de ninguna otra capa.
-// ------------------------------------------------------------------
+
 namespace CleanCrud.Domain.Entities;
 
 public class Producto
@@ -40,14 +42,14 @@ public class Producto
     }
 }
 ```
-
+------------------------------------------------------------------
+PROPÓSITO: Contrato que define QUÉ operaciones de persistencia necesita el negocio,
+sin decir CÓMO se hacen. Esto es la "inversión de dependencias":
+Domain define la interfaz e Infrastructure la implementa (flecha Domain <- Infrastructure).
+------------------------------------------------------------------
 ```CSharp
 // Interfaces/IProductoRepository.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Contrato que define QUÉ operaciones de persistencia necesita el negocio,
-// sin decir CÓMO se hacen. Esto es la "inversión de dependencias":
-// Domain define la interfaz e Infrastructure la implementa (flecha Domain <- Infrastructure).
-// ------------------------------------------------------------------
+
 namespace CleanCrud.Domain.Interfaces;
 
 public interface IProductoRepository
@@ -62,14 +64,15 @@ public interface IProductoRepository
 
 # Capa Application
 
+------------------------------------------------------------------
+PROPÓSITO: Objetos de transferencia de datos (DTO). Son lo que entra y sale
+de la aplicación hacia el exterior (API). Así NUNCA se expone la entidad
+de dominio directamente y puedes cambiar una sin romper la otra.
+Se usan "record" porque son inmutables y solo transportan datos.
+------------------------------------------------------------------
+
 ```CSharp
 // DTOs/ProductoDto.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Objetos de transferencia de datos (DTO). Son lo que entra y sale
-// de la aplicación hacia el exterior (API). Así NUNCA se expone la entidad
-// de dominio directamente y puedes cambiar una sin romper la otra.
-// Se usan "record" porque son inmutables y solo transportan datos.
-// ------------------------------------------------------------------
 
 // Respuesta: lo que el cliente recibe al consultar un producto
 public record ProductoDto(int Id, string Nombre, decimal Precio);
@@ -79,13 +82,15 @@ public record ProductoDto(int Id, string Nombre, decimal Precio);
 public record CrearProductoDto(string Nombre, decimal Precio);
 ```
 
+------------------------------------------------------------------
+PROPÓSITO: Contrato de los casos de uso disponibles para Producto.
+La API depende de esta interfaz, no de la clase concreta, lo que facilita
+las pruebas unitarias (se puede simular con un mock).
+------------------------------------------------------------------
+
 ```CSharp
 // Interfaces/IProductoService.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Contrato de los casos de uso disponibles para Producto.
-// La API depende de esta interfaz, no de la clase concreta, lo que facilita
-// las pruebas unitarias (se puede simular con un mock).
-// ------------------------------------------------------------------
+
 public interface IProductoService
 {
     Task<IEnumerable<ProductoDto>> ObtenerTodosAsync();          // Caso de uso: listar
@@ -96,13 +101,14 @@ public interface IProductoService
 }
 ```
 
+------------------------------------------------------------------
+PROPÓSITO: Implementa los casos de uso. Orquesta el flujo:
+recibe DTOs -> usa entidades de Domain -> persiste con el repositorio -> devuelve DTOs.
+Solo conoce la INTERFAZ IProductoRepository, no sabe que existe EF Core ni SQL Server.
+------------------------------------------------------------------
+
 ```CSharp
 // Services/ProductoService.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Implementa los casos de uso. Orquesta el flujo:
-// recibe DTOs -> usa entidades de Domain -> persiste con el repositorio -> devuelve DTOs.
-// Solo conoce la INTERFAZ IProductoRepository, no sabe que existe EF Core ni SQL Server.
-// ------------------------------------------------------------------
 
 // Constructor primario (C# 12): el repositorio llega por inyección de dependencias.
 public class ProductoService(IProductoRepository repo) : IProductoService
@@ -153,12 +159,14 @@ public class ProductoService(IProductoRepository repo) : IProductoService
 
 # Infraestructure
 
+------------------------------------------------------------------
+PROPÓSITO: Contexto de EF Core. Es el puente entre las entidades de Domain
+y las tablas de la base de datos. Solo existe en Infrastructure.
+------------------------------------------------------------------
+
 ```CSharp
 // Persistence/AppDbContext.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Contexto de EF Core. Es el puente entre las entidades de Domain
-// y las tablas de la base de datos. Solo existe en Infrastructure.
-// ------------------------------------------------------------------
+
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     // Representa la tabla "Productos". Expresión de solo lectura que usa Set<T>().
@@ -177,13 +185,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 }
 ```
 
+------------------------------------------------------------------
+PROPÓSITO: Implementación CONCRETA del contrato IProductoRepository de Domain.
+Aquí está el "cómo": usa EF Core para leer y escribir en la BD.
+Si cambias de motor de BD, solo reemplazas esta clase.
+------------------------------------------------------------------
+
 ```CSharp
 // Repositories/ProductoRepository.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Implementación CONCRETA del contrato IProductoRepository de Domain.
-// Aquí está el "cómo": usa EF Core para leer y escribir en la BD.
-// Si cambias de motor de BD, solo reemplazas esta clase.
-// ------------------------------------------------------------------
+
 public class ProductoRepository(AppDbContext db) : IProductoRepository
 {
     // AsNoTracking: EF no rastrea cambios porque solo se van a leer.
@@ -206,12 +216,14 @@ public class ProductoRepository(AppDbContext db) : IProductoRepository
 }
 ```
 
+------------------------------------------------------------------
+PROPÓSITO: Registra todo lo técnico de esta capa (DbContext y repositorios).
+Aquí se "conecta" la interfaz de Domain con su implementación real.
+------------------------------------------------------------------
+
 ```CSharp
 // DependencyInjection.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Registra todo lo técnico de esta capa (DbContext y repositorios).
-// Aquí se "conecta" la interfaz de Domain con su implementación real.
-// ------------------------------------------------------------------
+
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
@@ -231,13 +243,15 @@ public static class DependencyInjection
 
 # Api
 
+------------------------------------------------------------------
+PROPÓSITO: Expone los casos de uso por HTTP. Su única responsabilidad es
+recibir la petición, llamar al servicio y traducir el resultado a un código HTTP.
+NO contiene lógica de negocio ni acceso a datos.
+------------------------------------------------------------------
+
 ```CSharp
 // Controllers/ProductosController.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: Expone los casos de uso por HTTP. Su única responsabilidad es
-// recibir la petición, llamar al servicio y traducir el resultado a un código HTTP.
-// NO contiene lógica de negocio ni acceso a datos.
-// ------------------------------------------------------------------
+
 [ApiController]                    // Valida el modelo automáticamente y habilita binding inteligente
 [Route("api/[controller]")]        // Ruta base: /api/productos
 public class ProductosController(IProductoService service) : ControllerBase
@@ -272,12 +286,14 @@ public class ProductosController(IProductoService service) : ControllerBase
 }
 ```
 
+------------------------------------------------------------------
+PROPÓSITO: "Composition Root". Es el único lugar donde se juntan todas las capas.
+Por eso API referencia a Infrastructure: solo para registrarla aquí.
+------------------------------------------------------------------
+
 ```CSharp
 // Program.cs
-// ------------------------------------------------------------------
-// PROPÓSITO: "Composition Root". Es el único lugar donde se juntan todas las capas.
-// Por eso API referencia a Infrastructure: solo para registrarla aquí.
-// ------------------------------------------------------------------
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();                          // Habilita los controllers
@@ -290,12 +306,15 @@ app.MapControllers();   // Mapea las rutas definidas con [Route] y [HttpGet], et
 app.Run();              // Arranca el servidor web
 ```
 
+------------------------------------------------------------------
+appsettings.Development.json
+PROPÓSITO: Configuración del entorno de desarrollo.
+Usa autenticación integrada de Windows, así que no lleva credenciales.
+Si tu servidor necesita usuario y contraseña, guárdalos con "dotnet user-secrets"
+(o en un gestor de secretos en producción), nunca en este archivo.
+------------------------------------------------------------------
+
 ```CSharp
-// appsettings.Development.json
-// PROPÓSITO: Configuración del entorno de desarrollo.
-// Usa autenticación integrada de Windows, así que no lleva credenciales.
-// Si tu servidor necesita usuario y contraseña, guárdalos con "dotnet user-secrets"
-// (o en un gestor de secretos en producción), nunca en este archivo.
 {
   "ConnectionStrings": {
     "Default": "Server=localhost;Database=CleanCrud;Trusted_Connection=True;TrustServerCertificate=True"
