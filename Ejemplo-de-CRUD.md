@@ -151,3 +151,154 @@ public class ProductoService(IProductoRepository repo) : IProductoService
 }
 ```
 
+# Infraestructure
+
+```CSharp
+// Persistence/AppDbContext.cs
+// ------------------------------------------------------------------
+// PROPÓSITO: Contexto de EF Core. Es el puente entre las entidades de Domain
+// y las tablas de la base de datos. Solo existe en Infrastructure.
+// ------------------------------------------------------------------
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    // Representa la tabla "Productos". Expresión de solo lectura que usa Set<T>().
+    public DbSet<Producto> Productos => Set<Producto>();
+
+    // Configuración del mapeo con Fluent API.
+    // Se hace aquí y NO con atributos [Key], [MaxLength] en la entidad,
+    // para que Domain no dependa de EF Core.
+    protected override void OnModelCreating(ModelBuilder b) =>
+        b.Entity<Producto>(e =>
+        {
+            e.HasKey(x => x.Id);                                       // Llave primaria
+            e.Property(x => x.Nombre).HasMaxLength(150).IsRequired();  // NVARCHAR(150) NOT NULL
+            e.Property(x => x.Precio).HasPrecision(18, 2);             // DECIMAL(18,2) para dinero
+        });
+}
+```
+
+```CSharp
+// Repositories/ProductoRepository.cs
+// ------------------------------------------------------------------
+// PROPÓSITO: Implementación CONCRETA del contrato IProductoRepository de Domain.
+// Aquí está el "cómo": usa EF Core para leer y escribir en la BD.
+// Si cambias de motor de BD, solo reemplazas esta clase.
+// ------------------------------------------------------------------
+public class ProductoRepository(AppDbContext db) : IProductoRepository
+{
+    // AsNoTracking: EF no rastrea cambios porque solo se van a leer.
+    // Es más rápido y consume menos memoria en consultas.
+    public async Task<IEnumerable<Producto>> GetAllAsync() =>
+        await db.Productos.AsNoTracking().ToListAsync();
+
+    // FindAsync busca por llave primaria (primero en memoria, luego en BD).
+    // Aquí SÍ se rastrea la entidad, porque normalmente se va a modificar o borrar después.
+    public Task<Producto?> GetByIdAsync(int id) => db.Productos.FindAsync(id).AsTask();
+
+    // Add marca la entidad como nueva; SaveChangesAsync ejecuta el INSERT
+    public async Task AddAsync(Producto p) { db.Productos.Add(p); await db.SaveChangesAsync(); }
+
+    // Update marca la entidad como modificada; SaveChangesAsync ejecuta el UPDATE
+    public async Task UpdateAsync(Producto p) { db.Productos.Update(p); await db.SaveChangesAsync(); }
+
+    // Remove marca la entidad para borrar; SaveChangesAsync ejecuta el DELETE
+    public async Task DeleteAsync(Producto p) { db.Productos.Remove(p); await db.SaveChangesAsync(); }
+}
+```
+
+```CSharp
+// DependencyInjection.cs
+// ------------------------------------------------------------------
+// PROPÓSITO: Registra todo lo técnico de esta capa (DbContext y repositorios).
+// Aquí se "conecta" la interfaz de Domain con su implementación real.
+// ------------------------------------------------------------------
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration config)
+    {
+        // Registra el DbContext con SQL Server, leyendo la cadena "Default" de la configuración
+        services.AddDbContext<AppDbContext>(o =>
+            o.UseSqlServer(config.GetConnectionString("Default")));
+
+        // Cuando alguien pida IProductoRepository (ej. ProductoService),
+        // el contenedor le entregará un ProductoRepository
+        services.AddScoped<IProductoRepository, ProductoRepository>();
+
+        return services;
+    }
+}
+```
+
+# Api
+
+```CSharp
+// Controllers/ProductosController.cs
+// ------------------------------------------------------------------
+// PROPÓSITO: Expone los casos de uso por HTTP. Su única responsabilidad es
+// recibir la petición, llamar al servicio y traducir el resultado a un código HTTP.
+// NO contiene lógica de negocio ni acceso a datos.
+// ------------------------------------------------------------------
+[ApiController]                    // Valida el modelo automáticamente y habilita binding inteligente
+[Route("api/[controller]")]        // Ruta base: /api/productos
+public class ProductosController(IProductoService service) : ControllerBase
+{
+    // GET /api/productos -> 200 con la lista
+    [HttpGet]
+    public async Task<IActionResult> GetAll() => Ok(await service.ObtenerTodosAsync());
+
+    // GET /api/productos/5 -> 200 si existe, 404 si no
+    [HttpGet("{id:int}")]          // ":int" restringe la ruta a ids numéricos
+    public async Task<IActionResult> GetById(int id) =>
+        await service.ObtenerPorIdAsync(id) is { } p ? Ok(p) : NotFound();
+
+    // POST /api/productos -> 201 Created con el recurso creado
+    [HttpPost]
+    public async Task<IActionResult> Create(CrearProductoDto dto)
+    {
+        var creado = await service.CrearAsync(dto);
+        // CreatedAtAction devuelve 201 y agrega el header "Location" con la URL del nuevo recurso
+        return CreatedAtAction(nameof(GetById), new { id = creado.Id }, creado);
+    }
+
+    // PUT /api/productos/5 -> 204 si se actualizó, 404 si no existe
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, CrearProductoDto dto) =>
+        await service.ActualizarAsync(id, dto) ? NoContent() : NotFound();
+
+    // DELETE /api/productos/5 -> 204 si se eliminó, 404 si no existe
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id) =>
+        await service.EliminarAsync(id) ? NoContent() : NotFound();
+}
+```
+
+```CSharp
+// Program.cs
+// ------------------------------------------------------------------
+// PROPÓSITO: "Composition Root". Es el único lugar donde se juntan todas las capas.
+// Por eso API referencia a Infrastructure: solo para registrarla aquí.
+// ------------------------------------------------------------------
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();                          // Habilita los controllers
+builder.Services.AddApplication();                          // Registra los servicios de Application
+builder.Services.AddInfrastructure(builder.Configuration);  // Registra EF Core y los repositorios
+
+var app = builder.Build();
+
+app.MapControllers();   // Mapea las rutas definidas con [Route] y [HttpGet], etc.
+app.Run();              // Arranca el servidor web
+```
+
+```CSharp
+// appsettings.Development.json
+// PROPÓSITO: Configuración del entorno de desarrollo.
+// Usa autenticación integrada de Windows, así que no lleva credenciales.
+// Si tu servidor necesita usuario y contraseña, guárdalos con "dotnet user-secrets"
+// (o en un gestor de secretos en producción), nunca en este archivo.
+{
+  "ConnectionStrings": {
+    "Default": "Server=localhost;Database=CleanCrud;Trusted_Connection=True;TrustServerCertificate=True"
+  }
+}
+```
